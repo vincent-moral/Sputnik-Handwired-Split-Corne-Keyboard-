@@ -1,0 +1,20 @@
+/*
+ * The Halcyon Corne's keymap (FEAT-20): the Sputnik's, unchanged. ZMK
+ * picks a keymap by shield name, so this file has to exist, but it only
+ * includes config/corne_hw.keymap, the one keymap for both keyboards
+ * (R1). Edit that one, never this.
+ *
+ * It also picks the 42-key layout: the shield's default,
+ * splitkb_halcyon_corne_hlc, adds 10 keys for Halcyon modules this
+ * keyboard doesn't have. The 42 keys are in the Sputnik's order (three
+ * rows of 12, then the thumbs 36-41), so the combos' and hold-taps' key
+ * positions mean the same keys.
+ */
+
+#include "corne_hw.keymap"
+
+/ {
+    chosen {
+        zmk,physical-layout = &splitkb_halcyon_corne;
+    };
+};

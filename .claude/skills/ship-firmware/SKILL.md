@@ -20,7 +20,9 @@ user's explicit approval: the push to `dev` and the fast-forward of
    whether the draw workflow added a "redraw the keymap" commit on
    `dev`. Times in the API are UTC: report them in Europe/Paris.
 4. **Report** to the user: green or not, warnings, and which `.uf2`
-   artifact to flash. "Green" only proves it compiles.
+   files to flash on which keyboard (README "Building and flashing":
+   one `firmware` artifact holds both keyboards' files). "Green" only
+   proves it compiles.
 5. **Fast-forward `main`** (after approval): `git push origin
    origin/dev:main` (includes a redraw commit if there is one), then
    `git push origin --delete dev`, `git pull`. Never merge; never

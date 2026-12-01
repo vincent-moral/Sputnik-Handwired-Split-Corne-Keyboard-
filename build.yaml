@@ -19,6 +19,7 @@
 #
 ---
 include:
+  # The Sputnik.
   - board: nice_nano//zmk
     shield: corne_hw_left
     snippet: studio-rpc-usb-uart
@@ -26,3 +27,17 @@ include:
     shield: corne_hw_right
   - board: nice_nano//zmk
     shield: settings_reset
+  # The Halcyon Corne rev2 with the LiPo battery board (FEAT-20), from the
+  # same keymap (config/halcyon_corne.keymap includes it). The left half
+  # is central, as on the Sputnik: no dongle. The artifact names say which
+  # keyboard each file is for.
+  - board: halcyon_wireless//zmk
+    shield: halcyon_corne_left mod_battery_lipo
+    snippet: studio-rpc-usb-uart
+    artifact-name: halcyon_corne_left
+  - board: halcyon_wireless//zmk
+    shield: halcyon_corne_right mod_battery_lipo
+    artifact-name: halcyon_corne_right
+  - board: halcyon_wireless//zmk
+    shield: settings_reset
+    artifact-name: halcyon_settings_reset

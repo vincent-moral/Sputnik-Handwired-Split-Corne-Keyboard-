@@ -64,6 +64,9 @@ check every change against them.
     Keep that format so its diffs stay readable. A save (tested
     2026-10-16) changes only the edited bindings: behaviors, combos and
     comments survive.
+  - Two keyboards, one keymap (`FEAT-20`): `config/halcyon_corne.keymap`
+    only includes `config/corne_hw.keymap` for the Halcyon Corne. Never
+    edit it; whether the editor leaves it alone is `FEAT-20`'s step 6.
   - Editor commits don't follow the commit format below. GitHub Actions
     redraws the README's drawing after one, as a second commit: check
     the README text still matches.

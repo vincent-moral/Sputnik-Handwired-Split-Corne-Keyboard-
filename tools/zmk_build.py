@@ -17,6 +17,7 @@ Run with `pixi run build`.
 
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -30,8 +31,11 @@ WORKSPACE = ".zmk"
 
 
 def targets():
+    # A target is named by its artifact-name, like CI's files (FEAT-20:
+    # both keyboards have a settings_reset), or else by its shield.
     for t in yaml.safe_load(open("build.yaml"))["include"]:
-        name = t["shield"] + (f"-{t['snippet']}" if t.get("snippet") else "")
+        name = t.get("artifact-name") or (
+            t["shield"] + (f"-{t['snippet']}" if t.get("snippet") else ""))
         args = ["-b", t["board"]] + (["-S", t["snippet"]] if t.get("snippet") else [])
         yield name, t["shield"], args
 
@@ -44,8 +48,10 @@ def main():
     shutil.rmtree(os.path.join(WORKSPACE, "config"), ignore_errors=True)
     shutil.copytree("config", os.path.join(WORKSPACE, "config"))
     module = " -DZMK_EXTRA_MODULES=/module" if os.path.exists("zephyr/module.yml") else ""
+    # Quoted: a shield can be several words ("halcyon_corne_left mod_battery_lipo").
     builds = "\n".join(
-        f'build {name} {shield} {" ".join(args)}' for name, shield, args in targets())
+        f"build {shlex.quote(name)} {shlex.quote(shield)} {shlex.join(args)}"
+        for name, shield, args in targets())
     script = f"""set -euo pipefail
 [ -d .west ] || west init -l config
 west update --fetch-opt=--filter=tree:0 >/dev/null 2>&1

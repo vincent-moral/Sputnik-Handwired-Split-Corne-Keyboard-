@@ -5,9 +5,28 @@ The keymap lives in [`config/corne_hw.keymap`](config/corne_hw.keymap).
 
 ## Building and flashing
 
+One keymap, two keyboards: `config/corne_hw.keymap` builds the Sputnik
+(nice!nano) and the Halcyon Corne rev2 (Halcyon Wireless, LiPo battery
+board), whose `config/halcyon_corne.keymap` only includes it. Both build
+from splitkb's ZMK fork, through its copy at `vincent-moral/zmk`, pinned
+in `config/west.yml` (`FEAT-20`). Their settings are repeated in
+`config/corne_hw.conf` and `config/halcyon_corne.conf`: keep them in
+step.
+
 Every push to GitHub triggers the [build workflow](.github/workflows/build.yml).
-Download the firmware artifacts from the Actions run and flash both halves
-(`corne_hw_left`, `corne_hw_right`). `settings_reset` clears pairing/settings if needed.
+Download the `firmware` artifact from the Actions run; it holds every
+keyboard's files:
+
+| Keyboard | Left half | Right half | Clears pairings and settings |
+|---|---|---|---|
+| Sputnik | `corne_hw_left-nice_nano__zmk-zmk.uf2` | `corne_hw_right-nice_nano__zmk-zmk.uf2` | `settings_reset-nice_nano__zmk-zmk.uf2` |
+| Halcyon Corne | `halcyon_corne_left.uf2` | `halcyon_corne_right.uf2` | `halcyon_settings_reset.uf2` |
+
+Flash both halves with the same build. On the Halcyon (splitkb's docs,
+read 2026-11-18): double-tap reset, copy the file to the `HALCYON` drive,
+then press reset once more after flashing, or a bootloader bug drains the
+battery. The first time, flash `halcyon_settings_reset.uf2` on both
+halves before the firmware.
 
 The keymap is only changed through this repository: no ZMK Studio edits.
 

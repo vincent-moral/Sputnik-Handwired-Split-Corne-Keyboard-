@@ -127,8 +127,13 @@ fork for both keyboards, and the build tooling assumes one shield.
 - Unchecked:
   - Whether keymap-editor is confused by a second `.keymap` file in
     `config/` (`FEAT-11`'s kind of test).
-  - Whether the right half warns about USB like the Sputnik did
-    (`BUG-6`): the board's defconfig sets `ZMK_USB=y` too.
+- Checked by the local build (2026-12-01): the right half warned about
+  USB like the Sputnik did (`BUG-6`), since the board's defconfig sets
+  `ZMK_USB=y`; `config/halcyon_corne_right.conf` turns it off. Turning
+  underglow off leaves four expected warnings per half (the module's
+  other underglow settings), and `halcyon_settings_reset` warns about
+  the board's TX power setting: that build has no Bluetooth
+  (`CONFIG_BT` is off), so the setting has nothing to apply to.
 
 ### Implementation Plan
 Approved 2026-11-18; the user codes it later. Each step is one commit
@@ -152,7 +157,10 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    `build.yml`: same pin, comment now says "the base of the fork in
    `config/west.yml`". Check: `pixi run build` builds the Sputnik's
    three targets; read every warning against the last build.
-3. **The Halcyon targets** (`feat(FEAT-20)`):
+3. **Done (2026-12-01):** **The Halcyon targets** (`feat(FEAT-20)`,
+   with steps 4, 5 and 7). Checked in the build: both halves use
+   `config/halcyon_corne.keymap` and the 42-key `splitkb_halcyon_corne`
+   layout, the left half is central, the name is "Halcyon Vincent".
    - `config/halcyon_corne.keymap`: a comment saying why it exists,
      `#include "corne_hw.keymap"`, then `/ { chosen {
      zmk,physical-layout = &splitkb_halcyon_corne; }; };` (42 keys,
@@ -172,12 +180,13 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
      `halcyon_corne_right`, `halcyon_settings_reset`) so the Actions
      artifacts say which keyboard they are for. No
      `ZMK_SPLIT_ROLE_CENTRAL=n`: that is for dongle builds.
-4. **Local build tool** (`fix(FEAT-20)`, same commit as step 3 if it
-   is needed to build it): `tools/zmk_build.py` passes the shield
+4. **Done (2026-12-01):** **Local build tool** (`fix(FEAT-20)`, same
+   commit as step 3 if it is needed to build it): `tools/zmk_build.py` passes the shield
    unquoted to its `build` function and names logs after it; quote
    the shield and name targets by `artifact-name` when there is one.
    Check: `pixi run build` builds all six targets.
-5. **Read the build** for the Halcyon: the right half's USB warning
+5. **Done (2026-12-01):** **Read the build** for the Halcyon (see the
+   Spec's build check): the right half's USB warning
    (if present, `config/halcyon_corne_right.conf` with
    `CONFIG_ZMK_USB=n`, as in `BUG-6`), any sensor warning, and that
    underglow is off in both halves' `.config`.
@@ -185,7 +194,7 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    branch, open and save one key. Check: it still edits
    `config/corne_hw.keymap`, and `config/halcyon_corne.keymap` is
    untouched.
-7. **Docs** (same commit as step 3): README "Building and flashing"
+7. **Done (2026-12-01):** **Docs** (same commit as step 3): README "Building and flashing"
    for both keyboards: which artifacts go where; on the Halcyon,
    double-tap reset, copy to the `HALCYON` drive, then press reset
    once more after flashing (splitkb's docs: a bootloader bug that

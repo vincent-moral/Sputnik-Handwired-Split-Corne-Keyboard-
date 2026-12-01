@@ -22,15 +22,19 @@ rules in `README.md#layout-ground-rules`.
 4. **Edit**, keeping the keymap-editor's grid format (one row per line,
    laid out from `config/corne_hw.json`). Comments say why (R4). A new
    keycode needs its AZERTY legend in `keymap_drawer.config.yaml`.
+   Two keyboards, one keymap (`FEAT-20`): edit `config/corne_hw.keymap`
+   only (`config/halcyon_corne.keymap` includes it). A setting shared by
+   both keyboards goes in `config/corne_hw.conf` and
+   `config/halcyon_corne.conf` alike.
 5. **Docs in the same commit:** `pixi run audit` (redraws, then checks
    every legend), commit the `keymap-drawer/` files; a "how and when to
    use it" note under the layer in `README.md`; fix any README text or
    comment the change contradicts; an Arsenik credit if the idea came
    from there (guide §4).
-6. **Build locally:** `pixi run build` (podman). Every target must
-   build; read the warnings. For a refactor that shouldn't change the
-   firmware, compare the `.uf2` sha256 with a build of the previous
-   commit. Never flash these `.uf2` files.
+6. **Build locally:** `pixi run build` (podman). Every target of both
+   keyboards must build; read the warnings. For a refactor that
+   shouldn't change the firmware, compare the `.uf2` sha256 with a
+   build of the previous commit. Never flash these `.uf2` files.
    - `tools/zmk_build.py` prints the warnings after all the sizes, not
      per target. Before calling a warning new or explaining it, build
      the previous commit's keymap and compare: `git checkout <commit> --
