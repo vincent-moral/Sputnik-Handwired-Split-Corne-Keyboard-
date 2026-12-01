@@ -22,9 +22,11 @@ The keyboard is the user's daily driver, on firmware `ef52ad4`
   mouse layer wanted?
 - **BUG-8** ([entry](TODO-bugs.md#bug-8--is-a-dead-key-on-the-work-pc)) and
   **FEAT-4** ([entry](TODO-features.md#feat-4-workspace-switching-by-number-on-niri-and-cosmic)):
-  wait on the user's chezmoi repo (home and work configs unified,
-  being set up 2026-11-25) for `~/.config/niri/dms/binds.kdl`, plus the
-  work PC's `localectl status`, which may not be in it.
+  the chezmoi repo is set up (2026-12-01, see
+  [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md)). FEAT-4's `binds.kdl` is
+  read (its Spec); it waits on the user's answer. BUG-8 still waits on
+  the work PC's `localectl status`, which the dotfiles' next work
+  session asks for.
 - **FEAT-8** (rewrite or close when accents are next discussed),
   **FEAT-18**, **BUG-5**: no action pending.
 - Closed 2026-11-25: FEAT-6 (lessons in `RESOLVED.md`) and FEAT-9.
@@ -58,14 +60,17 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 2. FEAT-21: if the user wants a mouse layer, write its plan (keys, how
    to enter it, ground rules, `CONFIG_ZMK_POINTING=y` and the HID
    re-pair on each computer).
-3. Once the chezmoi repo is set up: read the work configs from it,
-   then BUG-8, then FEAT-4.
+3. FEAT-4: if the user switches workspaces by number, write its plan
+   from the Spec (test `Mod+1` from the number row and the keypad on
+   niri first, R3). BUG-8: once `localectl status` from the work PC
+   arrives, compare its layout and variant with home's `fr` (basic).
 
 ## Waiting on the user
 
 - FEAT-21: is a mouse layer wanted?
 - FEAT-20: the fork of `splitkb/zmk`, later the Halcyon Corne itself.
-- The chezmoi repo (BUG-8, FEAT-4): where it is, once set up.
+- FEAT-4: does the user switch workspaces by number?
+- BUG-8: `localectl status` from the work PC.
 
 ## Working agreements
 
@@ -85,5 +90,6 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 
 > Read `docs/HANDOFF.md`. First `git pull` and `git log --oneline -5`
 > (any keymap-editor commits?). Then ask me about FEAT-20's fork,
-> FEAT-21's mouse layer and the chezmoi repo. Use the repo skills.
+> FEAT-21's mouse layer, FEAT-4's workspace question and BUG-8's
+> `localectl status`. Use the repo skills.
 > Don't push anything without asking me first.

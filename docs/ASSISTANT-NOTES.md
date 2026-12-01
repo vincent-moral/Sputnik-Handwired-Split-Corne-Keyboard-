@@ -9,9 +9,15 @@ adds what the guide doesn't say (R1: link, don't copy).
 
 - **Two machines, one keyboard:** COSMIC at home (this machine), niri +
   Dank Material Shell at work. A keymap change must work with both
-  desktops' shortcuts. The work PC's configs aren't here: they'll come
-  from the user's chezmoi repo (2026-11-25), but system settings such as
-  the layout (`localectl status`) won't be in it.
+  desktops' shortcuts. Home moves to niri + DMS too once Pop!_OS 26.04's
+  in-place upgrade is out (user, 2026-12-01); until then, COSMIC still
+  counts.
+- **The niri and DMS configs live in the user's chezmoi repo**
+  (`~/.local/share/chezmoi`, on both machines, since 2026-12-01):
+  `dot_config/niri/` (`config.kdl`, `dms/binds.kdl`) and
+  `dot_config/DankMaterialShell/`. Read them there; don't copy them here
+  (R1). System settings such as the layout (`localectl status`) aren't
+  in it: ask for their output.
 - **Daily tools:** Vimium C (Firefox), kitty, LazyVim (mostly default
   configs), plus the window manager.
 - **Everything is solved on the keyboard**, never in OS or app config,

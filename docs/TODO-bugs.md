@@ -44,7 +44,8 @@ _Not yet discussed._
 
 ### Prerequisites
 - The work PC's layout: niri's `xkb` block is empty there (read
-  2026-10-20), so it comes from `org.freedesktop.locale1`:
-  `localectl status` on the work PC. Waits on the user's chezmoi repo
-  (2026-11-25), which unifies the home and work configs; a system
-  setting like locale1 may not be in it, so ask for this output too.
+  2026-10-20, still empty in the user's chezmoi repo on 2026-12-01:
+  `~/.local/share/chezmoi/dot_config/niri/config.kdl`), so it comes from
+  `org.freedesktop.locale1`, which the repo doesn't hold. Needed:
+  `localectl status` on the work PC; the dotfiles handoff asks for it in
+  its next work session (2026-12-01).
