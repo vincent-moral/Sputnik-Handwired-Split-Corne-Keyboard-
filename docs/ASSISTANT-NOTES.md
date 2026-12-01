@@ -28,6 +28,13 @@ adds what the guide doesn't say (R1: link, don't copy).
 - **Times in Europe/Paris.** GitHub Actions and API timestamps are UTC:
   convert them, minding the DST switch on the last Sunday of October.
 
+## Habits for this repo
+
+- **Read a key's place in `config/corne_hw.keymap`**, never in an old
+  backlog or `RESOLVED.md` entry: entries are dated snapshots. FEAT-4's
+  "Super on the left pinky" was copied on 2026-12-01 when home-row mods
+  had put Super on both pinkies.
+
 ## Habits for this machine
 
 - **zsh treats `=====` as a command** in an echo. Use `---`.

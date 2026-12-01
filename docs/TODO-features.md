@@ -104,8 +104,12 @@ fork for both keyboards, and the build tooling assumes one shield.
     `.uf2` won't be byte-identical (`FEAT-13`'s check); the build log
     and a day of use are the check.
   - Upgrading ZMK later means waiting for splitkb to rebase their
-    branch, syncing the user's fork, then moving `west.yml` and
-    `build.yml` together to the new base, as `BUG-1` requires.
+    branch, syncing the user's fork, tagging the new commit there
+    `pin-<short hash>`, then moving `west.yml` and `build.yml` together
+    to the new base, as `BUG-1` requires. Never delete a `pin-` tag:
+    after a rebase, GitHub's "Sync fork" discards the old commits from
+    the branch, and the tag is what keeps a pinned commit, so older
+    commits of this repo still build.
 - The keymap fits as is: the module's 42-key physical layout
   `splitkb_halcyon_corne` (`default_transform`) has the same key
   order as the Sputnik (three rows of 12, then the six thumbs 36–41),
@@ -143,7 +147,8 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    https://github.com/vincent-moral/zmk with every branch (`gh repo
    fork`, run by the assistant at the user's request). Checked:
    `main+halcyon-fixes` is at `80cf18d`, 11 commits ahead of
-   `4dd95d7` and 0 behind; `app/west.yml` unchanged.
+   `4dd95d7` and 0 behind; `app/west.yml` unchanged. Tagged
+   `pin-80cf18d` there (2026-12-01), so a sync can't drop it.
 2. **Done (2026-12-01):** **ZMK from the fork** (`chore(FEAT-20)`).
    Local build: same warnings as on upstream `4dd95d7`, sizes within
    16 bytes. `config/west.yml`:
@@ -210,7 +215,10 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
 10. **When the Halcyon arrives:** `settings_reset` then the firmware
     on both halves, pair as "Halcyon Vincent", and run the key check
     over every key (a full pass, since everything is new to this
-    hardware). Then `close-entry`.
+    hardware). Then `close-entry`. Also look again at the three
+    settings `corne_hw.conf` and `halcyon_corne.conf` both repeat
+    (sleep timeout, Studio, Studio locking): one shared file may be
+    worth it once both keyboards are in use (noted 2026-12-01).
 
 ### Prerequisites
 - None left: the user answered every question on 2026-11-18. The

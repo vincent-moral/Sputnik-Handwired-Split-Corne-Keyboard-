@@ -43,10 +43,11 @@ the Sputnik on that firmware, then the Halcyon once it's bought.
 
 Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 
-- **An old entry's claim was copied without checking the keymap**:
-  FEAT-4 said "Super on the left pinky"; home-row mods put Super on
-  both pinkies now. Read `config/corne_hw.keymap` before restating a
-  key's place.
+- **An old entry's claim was copied without checking the keymap**
+  (FEAT-4's Super): now a habit in `ASSISTANT-NOTES.md`.
+- **The fork kept the pinned commit only through its branch**, which
+  the planned "Sync fork" would have discarded after a rebase. Fixed
+  with the `pin-80cf18d` tag; the upgrade steps in FEAT-20 now say so.
 - **The README didn't say why there are two `.keymap` files**; the user
   asked. Fixed in the README (2026-12-01).
 
