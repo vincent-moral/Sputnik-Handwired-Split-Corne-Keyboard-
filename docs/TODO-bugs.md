@@ -38,6 +38,13 @@ home and waits for a second key at work (seen 2026-10-20).
   dead key, so `` ` `` needs another key after it.
 - Other symbols may differ the same way (`~` is AltGr+2): check them on
   the work PC.
+- niri binds `Alt+grave` and `Alt+Shift+grave` (switch between one
+  app's windows: `config.kdl` in the user's chezmoi repo, read
+  2026-12-01; moved here from
+  [`FEAT-4`](RESOLVED.md#feat-4-workspace-switching-by-number-on-niri-and-cosmic),
+  closed). If `` ` `` is a dead key there, the keysym is `dead_grave`
+  and the binding may never match; untested (R3). Check it with this
+  bug.
 
 ### Implementation Plan
 _Not yet discussed._

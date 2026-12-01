@@ -2,42 +2,6 @@
 
 Capabilities to add that don't exist yet. Reference an entry by its ID (`FEAT-N`).
 
-## FEAT-4: Workspace switching by number on niri and COSMIC
-
-**Priority:** Low until confirmed — the digits on the low layer are
-keypad keys, so Super+1…9 bound to number-row keys probably won't match,
-and Super on the left pinky plus the low layer on the left thumb breaks
-the same-hand rule anyway.
-
-**Complexity:** _Not yet discussed._
-
-### Spec
-- Unconfirmed (2026-10-16): whether Super+keypad digit triggers niri's
-  and COSMIC's workspace shortcuts on an AZERTY layout. Super+U/I and
-  Super+PgUp/PgDn are the alternatives.
-- Work config read on 2026-10-20 (`config.kdl`): the bindings are in
-  `include "dms/binds.kdl"`. Its own binds: Alt+Tab and
-  Alt+Shift+Tab (fine with the right Alt, `l`), Alt+`` ` `` and
-  Alt+Shift+`` ` `` — on AZERTY `` ` `` only exists as AltGr+7: whether niri
-  matches Alt+AltGr+7 is untested, a binding to track.
-- `dms/binds.kdl` read on 2026-12-01, in the user's chezmoi repo
-  (`~/.local/share/chezmoi/dot_config/niri/dms/binds.kdl`, the source of
-  truth): `Mod+1`…`Mod+9` focus workspace 1…9 and `Mod+Shift+1`…`9`
-  move the column there. They name the keysyms `1`…`9`, which AZERTY only
-  types with Shift (the unshifted number row types `&é"'(-è_ç`): whether
-  niri matches them from the number row or the keypad is untested (R3).
-  Stepping: `Mod+U`/`Mod+I` and `Mod+Page_Down`/`Page_Up` (add `Ctrl` to
-  move the column, `Shift` to move the workspace).
-- Home moves from COSMIC to niri + DMS once Pop!_OS 26.04's in-place
-  upgrade is out (user, 2026-12-01), with the same `binds.kdl`: COSMIC's
-  shortcuts then stop mattering.
-
-### Implementation Plan
-_Not yet discussed._
-
-### Prerequisites
-- Does the user switch workspaces by number?
-
 ## FEAT-8: One accent key (1dk) instead of the accent combos
 
 **Priority:** Low — capital accented letters (É, À, Ç, È) can't be

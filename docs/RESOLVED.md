@@ -359,3 +359,26 @@ on all but Shift. Things that weren't obvious:
   right after a quick space still works.
 - **keymap-editor keeps custom behaviors:** opening and saving the
   keymap left behaviors, combos and comments byte-identical.
+
+## FEAT-4: Workspace switching by number on niri and COSMIC
+
+**Closed:** 2026-12-01, dropped by the user: they only step between
+workspaces (`Mod+U`/`Mod+I`, `Mod+Page_Up`/`Page_Down`), which the
+keyboard already types. Nothing was built or tested.
+
+Things that weren't obvious, if switching by number comes back:
+
+- **niri's `Mod+1`…`Mod+9` name the keysyms `1`…`9`** (`dms/binds.kdl`
+  in the user's chezmoi repo, read 2026-12-01). AZERTY types those only
+  with Shift: the unshifted number row types `&é"'(-è_ç`. Whether niri
+  matches them from the number row (Shift held) or from the keypad was
+  never tested (R3).
+- **Low's digits are keypad keys** (`KP_N1`…, `FEAT-18`), so
+  Super + a Low digit sends a keypad keysym, not `1`.
+- **Held Super + a Low digit breaks the same-hand rule** (README ground
+  rules): Super is on both pinkies, Low on the left thumb and its digits
+  on the right hand, so one hand always holds two keys. The sticky Super
+  on the Mods layer, then Low and the digit, would avoid it (untested,
+  keymap of 2026-12-01).
+- Home's COSMIC shortcuts stop mattering once it moves to niri + DMS
+  (user, 2026-12-01).
