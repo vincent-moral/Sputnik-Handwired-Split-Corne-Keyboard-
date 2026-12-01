@@ -19,6 +19,6 @@ on:
 
 jobs:
   build:
-    # Pinned (BUG-1): must match the zmk revision in config/west.yml.
-    # Upgrade both in one commit.
+    # Pinned (BUG-1): must match the base of the ZMK fork in
+    # config/west.yml (FEAT-20). Upgrade both in one commit.
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85

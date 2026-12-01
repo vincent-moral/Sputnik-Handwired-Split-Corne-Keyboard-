@@ -1,13 +1,26 @@
 manifest:
   remotes:
-    - name: zmkfirmware
-      url-base: https://github.com/zmkfirmware
+    - name: vincent-moral
+      url-base: https://github.com/vincent-moral
+    - name: splitkb
+      url-base: https://github.com/splitkb
   projects:
     - name: zmk
-      remote: zmkfirmware
-      # Pinned (BUG-1): must match the workflow's ref in
+      remote: vincent-moral
+      # splitkb's fork of ZMK, branch main+halcyon-fixes (FEAT-20): the
+      # Halcyon module needs its power, sleep and BLE options, and a
+      # west.yml holds one ZMK, so the Sputnik builds from it too. The
+      # user's copy of the fork, because splitkb rebases that branch and
+      # a pinned commit can vanish from theirs.
+      # Pinned (BUG-1): this commit is ZMK 4dd95d7 plus splitkb's 11
+      # commits; 4dd95d7 is the workflow's ref in
       # .github/workflows/build.yml. Upgrade both in one commit.
-      revision: 4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85
+      revision: 80cf18d57c52a8ed4badc7f330cec7eada6521d8
       import: app/west.yml
+    - name: zmk-halcyon-module
+      remote: splitkb
+      # The Halcyon boards and shields (FEAT-20). Its history is linear,
+      # so it is pinned straight from splitkb (R2).
+      revision: 0b95571b332862a6fda8d62a0f0a4c6ccd7895dc
   self:
     path: config

@@ -2,7 +2,7 @@
 
 A check before pushing firmware to `dev`, never firmware to flash: the
 keyboard only gets what GitHub builds. Mirrors ZMK's
-build-user-config.yml at the commit pinned in config/west.yml: same
+build-user-config.yml at the ref pinned in .github/workflows/build.yml: same
 container image (pinned by digest, R2), every target in build.yaml, then
 prints each target's warnings and sizes to compare with the CI log.
 Like CI, adds the repo as a ZMK module when zephyr/module.yml exists:

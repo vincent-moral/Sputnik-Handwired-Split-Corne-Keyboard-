@@ -134,10 +134,14 @@ fork for both keyboards, and the build tooling assumes one shield.
 Approved 2026-11-18; the user codes it later. Each step is one commit
 unless it says otherwise; `git pull` first (keymap-editor commits).
 
-1. **User:** fork `splitkb/zmk` to their GitHub account, branch
-   `main+halcyon-fixes` included. Check: commit `80cf18d` shows on
-   the fork's branch.
-2. **ZMK from the fork** (`chore(FEAT-20)`). `config/west.yml`:
+1. **Done (2026-12-01):** `splitkb/zmk` forked to
+   https://github.com/vincent-moral/zmk with every branch (`gh repo
+   fork`, run by the assistant at the user's request). Checked:
+   `main+halcyon-fixes` is at `80cf18d`, 11 commits ahead of
+   `4dd95d7` and 0 behind; `app/west.yml` unchanged.
+2. **Done (2026-12-01):** **ZMK from the fork** (`chore(FEAT-20)`).
+   Local build: same warnings as on upstream `4dd95d7`, sizes within
+   16 bytes. `config/west.yml`:
    - remote for the user's account; project `zmk` from it at
      `80cf18d57c52a8ed4badc7f330cec7eada6521d8`, `import:
      app/west.yml`;
