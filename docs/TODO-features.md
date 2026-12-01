@@ -261,4 +261,5 @@ _Not yet discussed._
 
 ### Prerequisites
 - Is a mouse layer wanted? If so: which keys, entered how (layer key,
-  combo), and does it fit the README's ground rules?
+  combo), and does it fit the README's ground rules? Asked 2026-12-01:
+  "later", the study stays open with no plan.
