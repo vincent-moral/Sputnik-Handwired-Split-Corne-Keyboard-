@@ -7,7 +7,9 @@ The keymap lives in [`config/corne_hw.keymap`](config/corne_hw.keymap).
 
 One keymap, two keyboards: `config/corne_hw.keymap` builds the Sputnik
 (nice!nano) and the Halcyon Corne rev2 (Halcyon Wireless, LiPo battery
-board), whose `config/halcyon_corne.keymap` only includes it. Both build
+board). ZMK finds a keyboard's keymap by its shield name, so the Halcyon
+has a `config/halcyon_corne.keymap`, but it holds no keys: it only
+includes `corne_hw.keymap` and picks the 42-key layout. Both build
 from splitkb's ZMK fork, through its copy at `vincent-moral/zmk`, pinned
 in `config/west.yml` (`FEAT-20`). Their settings are repeated in
 `config/corne_hw.conf` and `config/halcyon_corne.conf`: keep them in

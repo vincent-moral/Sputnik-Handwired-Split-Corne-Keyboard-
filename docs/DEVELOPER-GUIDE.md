@@ -62,11 +62,13 @@ check every change against them.
     layer's bindings as a grid, laid out from the `row`/`col` of each key
     in `config/corne_hw.json` (added 2026-10-16; one line per layer before).
     Keep that format so its diffs stay readable. A save (tested
-    2026-10-16) changes only the edited bindings: behaviors, combos and
+    2026-10-16 and 2026-12-01) changes only the edited bindings, plus an
+    empty `macros` block if there is none: behaviors, combos and
     comments survive.
   - Two keyboards, one keymap (`FEAT-20`): `config/halcyon_corne.keymap`
     only includes `config/corne_hw.keymap` for the Halcyon Corne. Never
-    edit it; whether the editor leaves it alone is `FEAT-20`'s step 6.
+    edit it. The editor leaves it alone: a save edits only
+    `corne_hw.keymap` (tested 2026-12-01).
   - Editor commits don't follow the commit format below. GitHub Actions
     redraws the README's drawing after one, as a second commit: check
     the README text still matches.

@@ -1,4 +1,4 @@
-# Handoff (2026-11-25)
+# Handoff (2026-12-01)
 
 Temporary note for resuming in a new session. Delete it once the items
 below are closed. The authoritative state is the TODO files,
@@ -7,64 +7,70 @@ below are closed. The authoritative state is the TODO files,
 
 ## Goal
 
-The keyboard is the user's daily driver, on firmware `ef52ad4`
-(verified 2026-11-25). Next: the same keymap on the Halcyon Corne
-(FEAT-20) once the user's fork exists.
+One keymap for two keyboards: the Sputnik (daily driver) and the
+Halcyon Corne (FEAT-20), both built from the user's copy of splitkb's
+ZMK fork since `6b80dd1` (on `main` 2026-12-01). What's left is checking
+the Sputnik on that firmware, then the Halcyon once it's bought.
 
 ## Problems we're solving
 
 - **FEAT-20** ([entry](TODO-features.md#feat-20-firmware-for-the-halcyon-corne-from-the-same-keymap)):
-  plan approved 2026-11-18, nothing coded. The user's fork of
-  `splitkb/zmk` doesn't exist yet (2026-11-21).
-- **FEAT-21** ([entry](TODO-features.md#feat-21-study-fievels-keyboard-mouse-natively-in-zmk)):
-  study added 2026-11-21: fievel's keyboard mouse is native ZMK (no
-  module); hint mode can't be done in firmware. Waits on the user: is a
-  mouse layer wanted?
+  steps 1–8 done 2026-12-01 (fork `vincent-moral/zmk`, six targets
+  green on `dev` and `main`, keymap-editor tested). Step 9 waits on the
+  user flashing the Sputnik; step 10 on the Halcyon itself.
 - **BUG-8** ([entry](TODO-bugs.md#bug-8--is-a-dead-key-on-the-work-pc)):
-  still waits on the work PC's `localectl status`, which the dotfiles'
-  next work session asks for. FEAT-4 closed 2026-12-01 (the user only
-  steps between workspaces): [`RESOLVED.md`](RESOLVED.md#feat-4-workspace-switching-by-number-on-niri-and-cosmic).
-- **FEAT-8** (rewrite or close when accents are next discussed),
-  **FEAT-18**, **BUG-5**: no action pending.
-- Closed 2026-11-25: FEAT-6 (lessons in `RESOLVED.md`) and FEAT-9.
+  waits on the work PC's `localectl status` (the dotfiles' next work
+  session asks for it). Now also tracks niri's `Alt+grave` binds.
+- **FEAT-21**: the user said "later" (2026-12-01); no action.
+- **FEAT-8**, **FEAT-18**, **BUG-5**: no action pending.
+- Closed 2026-12-01: FEAT-4 (the user only steps between workspaces;
+  [`RESOLVED.md`](RESOLVED.md#feat-4-workspace-switching-by-number-on-niri-and-cosmic)).
 
 ## Main files
 
-- `config/corne_hw.keymap`: still one line per layer; the user's next
-  keymap-editor save turns it into the grid the guide describes. Don't
-  edit the guide for this.
+- `config/west.yml` (ZMK from the fork at `80cf18d`, module at
+  `0b95571`), `.github/workflows/build.yml` (still `4dd95d7`, the fork's
+  base).
+- `config/halcyon_corne.keymap`, `config/halcyon_corne.conf`,
+  `config/halcyon_corne_right.conf`, `build.yaml`, `tools/zmk_build.py`.
+- `config/corne_hw.keymap`: still one line per layer on `main`. The
+  editor's save on `editor-test` showed what the next save on `main`
+  does: the grid format plus an empty `macros` block.
 - `tools/key-check.html`: still the `ef52ad4` checklist (version 7 of
-  https://claude.ai/artifact/Lykm8JfAtP6KVqetzvraFx); rewrite it for
-  the next firmware.
-- `docs/TODO-features.md` (FEAT-20, FEAT-21), `docs/TODO-bugs.md` (BUG-8).
+  https://claude.ai/artifact/Lykm8JfAtP6KVqetzvraFx).
 
 ## What failed (don't repeat)
 
 Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 
-- **fievel (FEAT-21) was studied from its README only**, not its
-  source. Read the code before relying on a detail of its behavior.
-- **splitkb's fork branch gets rebased** (FEAT-20): pin the user's copy
-  of it, never a commit that only lives there.
-- **chezmoi won't hold system settings** (BUG-8, 2026-11-25): the work
-  PC's layout comes from `localectl`, not a dotfile; ask for its output
-  even once the repo exists.
+- **An old entry's claim was copied without checking the keymap**:
+  FEAT-4 said "Super on the left pinky"; home-row mods put Super on
+  both pinkies now. Read `config/corne_hw.keymap` before restating a
+  key's place.
+- **The README didn't say why there are two `.keymap` files**; the user
+  asked. Fixed in the README (2026-12-01).
 
 ## Plan
 
-1. FEAT-20, once the fork exists: plan steps 2–9 in order. Check first:
-   `git ls-remote <fork URL> 'main+halcyon-fixes'` shows `80cf18d`.
-2. FEAT-21: if the user wants a mouse layer, write its plan (keys, how
-   to enter it, ground rules, `CONFIG_ZMK_POINTING=y` and the HID
-   re-pair on each computer).
-3. BUG-8: once `localectl status` from the work PC arrives, compare
-   its layout and variant with home's `fr` (basic).
+1. **FEAT-20 step 9:** the user flashes the Sputnik from `main`'s
+   build (`firmware` artifact: `corne_hw_left-nice_nano__zmk-zmk.uf2`,
+   `corne_hw_right-nice_nano__zmk-zmk.uf2`), then a day of use. Check:
+   typing as before, wake after 10 minutes idle, each Bluetooth
+   profile. If the user wants a checklist, `key-check` with regression
+   checks only (no binding changed).
+2. **FEAT-20 step 10**, when the Halcyon arrives: README "Building and
+   flashing", then the key check over every key, then `close-entry`.
+3. **BUG-8:** once `localectl status` from the work PC arrives, compare
+   its layout and variant with home's `fr` (basic); check niri's
+   `Alt+grave` with it.
 
 ## Waiting on the user
 
-- FEAT-21: is a mouse layer wanted?
-- FEAT-20: the fork of `splitkb/zmk`, later the Halcyon Corne itself.
+- Flash the Sputnik from `main`'s build, then report after a day of use
+  (since 2026-12-01).
+- The Halcyon Corne itself (not bought, 2026-11-18).
 - BUG-8: `localectl status` from the work PC.
+- FEAT-21: "later".
 
 ## Working agreements
 
@@ -83,7 +89,6 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 ## First prompt
 
 > Read `docs/HANDOFF.md`. First `git pull` and `git log --oneline -5`
-> (any keymap-editor commits?). Then ask me about FEAT-20's fork,
-> FEAT-21's mouse layer and BUG-8's
-> `localectl status`. Use the repo skills.
-> Don't push anything without asking me first.
+> (any keymap-editor commits?). Then ask me how the Sputnik does on the
+> fork firmware (FEAT-20 step 9) and about BUG-8's `localectl status`.
+> Use the repo skills. Don't push anything without asking me first.

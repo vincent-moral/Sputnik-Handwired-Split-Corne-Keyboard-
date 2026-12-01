@@ -124,9 +124,9 @@ fork for both keyboards, and the build tooling assumes one shield.
   (it commits to GitHub), the build and draw workflows (ZMK's reusable
   workflow, `GITHUB_TOKEN`, artifacts), and `gh` in the skills. The
   ZMK fork's URL in `west.yml` would change with it.
-- Unchecked:
-  - Whether keymap-editor is confused by a second `.keymap` file in
-    `config/` (`FEAT-11`'s kind of test).
+- keymap-editor and the second `.keymap` file (tested 2026-12-01 on a
+  throwaway branch): the editor shows the layout as usual, and a save
+  edits only `config/corne_hw.keymap`.
 - Checked by the local build (2026-12-01): the right half warned about
   USB like the Sputnik did (`BUG-6`), since the board's defconfig sets
   `ZMK_USB=y`; `config/halcyon_corne_right.conf` turns it off. Turning
@@ -190,7 +190,7 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    (if present, `config/halcyon_corne_right.conf` with
    `CONFIG_ZMK_USB=n`, as in `BUG-6`), any sensor warning, and that
    underglow is off in both halves' `.config`.
-6. **keymap-editor test**, as for [`FEAT-6`](RESOLVED.md#feat-6-home-row-mods-that-only-trigger-with-the-other-hand): on a throwaway
+6. **Done (2026-12-01):** **keymap-editor test**, as for [`FEAT-6`](RESOLVED.md#feat-6-home-row-mods-that-only-trigger-with-the-other-hand): on a throwaway
    branch, open and save one key. Check: it still edits
    `config/corne_hw.keymap`, and `config/halcyon_corne.keymap` is
    untouched.
@@ -202,7 +202,8 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    on both halves. The guide's keymap-editor note and the
    `keymap-change` and `ship-firmware` skills: two keyboards, one
    keymap.
-8. **Ship** with `ship-firmware`: all six jobs green.
+8. **Done (2026-12-01):** **Ship** with `ship-firmware`: all six jobs
+   green on `dev`, then on `main` at `6b80dd1` (no annotations).
 9. **Sputnik check**, flashed from that build: a day of use, sleep
    and wake, Bluetooth profiles. Then `key-check` can close the
    Sputnik side.

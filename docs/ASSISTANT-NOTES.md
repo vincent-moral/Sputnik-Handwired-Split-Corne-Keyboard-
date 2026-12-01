@@ -31,6 +31,14 @@ adds what the guide doesn't say (R1: link, don't copy).
 ## Habits for this machine
 
 - **zsh treats `=====` as a command** in an echo. Use `---`.
+- **zsh fails on an unmatched glob** ("no matches found"): quote globs
+  given to a tool, as in `grep --include='*.cmake'`.
+- **The system `python3` has no PyYAML:** use `pixi run python` to read
+  `build.yaml`.
+- **The local ZMK checkout's remotes lie** (`.zmk/zmk`): west fetches a
+  project by URL and never rewrites `origin`, so after a remote change
+  in `config/west.yml` it still names the old one. Check the commit
+  (`git -C .zmk/zmk log --oneline -1`), not the remote.
 - **`git rebase --autosquash` needs `-i`** on git 2.43, which isn't
   available here. To squash a fixup into the last commit: `git commit
   --amend`; deeper: detached checkout, `cherry-pick -n`, `--amend`,
