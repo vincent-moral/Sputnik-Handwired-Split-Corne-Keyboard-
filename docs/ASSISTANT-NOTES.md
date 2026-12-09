@@ -18,6 +18,10 @@ adds what the guide doesn't say (R1: link, don't copy).
   `dot_config/DankMaterialShell/`. Read them there; don't copy them here
   (R1). System settings such as the layout (`localectl status`) aren't
   in it: ask for their output.
+- **When a fact isn't in the chezmoi files, search its history**
+  (`git -C ~/.local/share/chezmoi log -p -S <word>`): its handoffs are
+  deleted once closed. The work PC's `localectl status` was only in a
+  deleted `HANDOFF.md` (found 2026-12-09, commit `9018c67` there).
 - **Daily tools:** Vimium C (Firefox), kitty, LazyVim (mostly default
   configs), plus the window manager.
 - **Everything is solved on the keyboard**, never in OS or app config,
