@@ -19,8 +19,9 @@ the Sputnik on that firmware, then the Halcyon once it's bought.
   green on `dev` and `main`, keymap-editor tested). Step 9 waits on the
   user flashing the Sputnik; step 10 on the Halcyon itself.
 - **BUG-8** ([entry](TODO-bugs.md#bug-8--is-a-dead-key-on-the-work-pc)):
-  waits on the work PC's `localectl status` (the dotfiles' next work
-  session asks for it). Now also tracks niri's `Alt+grave` binds.
+  cause found 2026-12-09: work runs `fr(latin9)`, where AltGr+7 is
+  `dead_grave`; every other symbol matches. Waits on the user's choice
+  of fix. Also tracks niri's `Alt+grave` binds.
 - **FEAT-21**: the user said "later" (2026-12-01); no action.
 - **FEAT-8**, **FEAT-18**, **BUG-5**: no action pending.
 - Closed 2026-12-01: FEAT-4 (the user only steps between workspaces;
@@ -61,16 +62,16 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
    checks only (no binding changed).
 2. **FEAT-20 step 10**, when the Halcyon arrives: README "Building and
    flashing", then the key check over every key, then `close-entry`.
-3. **BUG-8:** once `localectl status` from the work PC arrives, compare
-   its layout and variant with home's `fr` (basic); check niri's
-   `Alt+grave` with it.
+3. **BUG-8:** once the user picks a fix (see the entry's Spec), write
+   the Implementation Plan and use `keymap-change`; test `` ` `` and
+   niri's `Alt+grave` on the work PC.
 
 ## Waiting on the user
 
 - Flash the Sputnik from `main`'s build, then report after a day of use
   (since 2026-12-01).
 - The Halcyon Corne itself (not bought, 2026-11-18).
-- BUG-8: `localectl status` from the work PC.
+- BUG-8: which fix (asked 2026-12-09).
 - FEAT-21: "later".
 
 ## Working agreements
