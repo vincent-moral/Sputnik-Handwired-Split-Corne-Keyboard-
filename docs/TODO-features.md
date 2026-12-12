@@ -209,8 +209,8 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    keymap.
 8. **Done (2026-12-01):** **Ship** with `ship-firmware`: all six jobs
    green on `dev`, then on `main` at `6b80dd1` (no annotations).
-9. **Sputnik check**, flashed from that build: a day of use, sleep
-   and wake, Bluetooth profiles. Then `key-check` can close the
+9. **Sputnik check**, flashed from that build (both halves flashed
+   2026-12-12): a day of use, sleep and wake, Bluetooth profiles. Then `key-check` can close the
    Sputnik side.
 10. **When the Halcyon arrives:** `settings_reset` then the firmware
     on both halves, pair as "Halcyon Vincent", and run the key check

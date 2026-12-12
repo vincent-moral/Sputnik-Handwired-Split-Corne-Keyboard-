@@ -78,5 +78,7 @@ _Not yet discussed._
 
 ### Prerequisites
 - **Done (2026-12-09):** the work PC's layout (see Spec).
-- How the Sputnik connects to each PC: which Bluetooth profile, or USB
-  (asked 2026-12-09; the user will study it later).
+- **Done (2026-12-12):** how the Sputnik connects (user): home PC on
+  Bluetooth profile 0, work PC on profile 1. The phone and the Steam
+  Deck may take other profiles. The connections differ, so the leading
+  candidate works.
