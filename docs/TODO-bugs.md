@@ -95,13 +95,11 @@ Spec), so the fix is a small custom ZMK behavior in this repo.
    `cmake`, `kconfig`, `dts_root` in `zephyr/module.yml`. It reads
    `zmk_ble_active_profile_index()`, whatever the transport; a build
    check rejects a profile that doesn't exist. Reviewed by an
-   independent assistant: its five points are fixed here. Formatted
-   with clang-format 18.1.8 and ZMK's `.clang-format` (the version
-   ZMK's pre-commit pins); clang-tidy 18.1.8 (analyzer, bugprone,
-   cert, misc, performance, portability, readability) leaves only
-   `CONFIG_*` include warnings (they come from `-imacros autoconf.h`)
-   and a cognitive complexity that Zephyr's `LOG_ERR` expansion makes
-   up (1 and 2 without it).
+   independent assistant: its five points are fixed here.
+   `pixi run lint` passes (added for it, 2026-12-12: clang-format
+   18.1.8 with ZMK's style, clang-tidy 18.1.8 with `.clang-tidy`). A
+   second independent review checked both commits: its points are
+   fixed in them.
 2. **Done (2026-12-12):** **Keymap:** `&grave` replaces `&kp RA(N7)` on
    Raise; legend in `keymap_drawer.config.yaml`; `tools/audit_drawing.py`
    reads both keycodes from the keymap and checks the work one against

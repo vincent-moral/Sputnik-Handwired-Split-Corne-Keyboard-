@@ -41,6 +41,9 @@ rules in `README.md#layout-ground-rules`.
      config/`, `pixi run build`, `git checkout HEAD -- config/` (the
      build copies the working tree's `config/`). Same warnings: not
      from this change.
+   - **C code in `src/`:** `pixi run lint` must pass (guide §1 step 3),
+     then an independent review by a fresh subagent (guide §5), whose
+     findings go to the user before the push.
 7. **Commit** as `feat|fix(<ID>): what` with the why and "Effect on
    push: CI builds new firmware; nothing changes until flashed". Mark
    the plan step **Done (date)**. Stop and ask before pushing; pushing

@@ -9,7 +9,9 @@ Rules: `docs/DEVELOPER-GUIDE.md` §1 steps 3-4. Each push needs the
 user's explicit approval: the push to `dev` and the fast-forward of
 `main` are two separate approvals unless they gave both at once.
 
-1. **Before pushing:** `pixi run build` passed on this exact commit,
+1. **Before pushing:** `pixi run build` passed on this exact commit
+   (and `pixi run lint`, plus an independent review, if it changes C
+   in `src/`: guide §1 step 3, §5),
    `git status` is clean, and `git fetch` shows `main` hasn't moved. If
    it has (a keymap-editor commit), rebase onto `origin/main`, rebuild
    locally, and say so.

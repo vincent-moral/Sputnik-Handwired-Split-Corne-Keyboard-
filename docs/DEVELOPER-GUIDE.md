@@ -27,6 +27,11 @@ check every change against them.
    - Before pushing firmware, `pixi run build` builds every target
      locally in CI's container (podman needed): a failing build never
      reaches GitHub. Its `.uf2` files are never flashed.
+   - C code in `src/` (our own ZMK behaviors, since `BUG-8`) also passes
+     `pixi run lint` after that build: clang-format with ZMK's style,
+     clang-tidy with `.clang-tidy`, both pinned. `pixi run lint --fix`
+     formats in place. A finding is fixed, or silenced in `.clang-tidy`
+     with a comment saying why (R4), never ignored.
    - Firmware changes go to a `dev` branch first. Once its build is
      green (every job and annotation read), fast-forward `main` to it and
      delete `dev`. If the drawing workflow added a "redraw the keymap"
@@ -170,6 +175,12 @@ by [Ækeynox](https://github.com/OneDeadKey/zmk-config-aekeynox).
   assistant rather than the keymap go in `ASSISTANT-NOTES.md`, not in a
   private memory.
 - Follow §1's authorization rules exactly: prepare, explain, ask.
+- **New or changed C code gets an independent review** before it's
+  pushed, every time (user, 2026-12-12): after `pixi run lint` passes,
+  start a fresh subagent (no shared context) on the commit, with the
+  ZMK source at the pinned revision to compare against. Report its
+  findings to the user with your view of each, and fix the accepted
+  ones in the same commit.
 - Keep the user's decisions: don't move a key they placed, or change an
   accepted exception, without saying so explicitly.
 - Repo skills in `.claude/skills/` encode the recurring procedures:

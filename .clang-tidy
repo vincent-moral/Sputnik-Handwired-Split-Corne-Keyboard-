@@ -1,0 +1,24 @@
+# clang-tidy for the C in src/ (BUG-8), run by `pixi run lint`.
+# clang-diagnostic-*: the compiler's own warnings (-Wall and the rest of
+# the build's flags), which `-*` would otherwise turn off.
+Checks: >
+  -*,
+  clang-diagnostic-*,
+  clang-analyzer-*,
+  bugprone-*,
+  cert-*,
+  misc-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-magic-numbers,
+  -readability-identifier-length,
+  -readability-braces-around-statements
+WarningsAsErrors: '*'
+# HeaderFilterRegex comes from tools/lint_c.py: this repo's src/, by its
+# absolute path, so not ZMK's or Zephyr's own src/ in .zmk/.
+CheckOptions:
+  # CONFIG_* symbols come from `-imacros autoconf.h`, not from an include.
+  misc-include-cleaner.IgnoreHeaders: 'autoconf\.h'
+  # Zephyr's LOG_ERR alone adds over 30 to a function's score.
+  readability-function-cognitive-complexity.IgnoreMacros: true

@@ -24,3 +24,17 @@ audit = { cmd = "python tools/audit_drawing.py", depends-on = ["draw"] }
 # Builds the firmware locally in CI's image, before a push to dev (FEAT-17).
 build = "python tools/zmk_build.py"
 cheatsheet = { cmd = "keymap -c keymap_drawer.config.yaml draw -j config/corne_hw.json keymap-drawer/corne_hw.yaml -s Base Low Raise > keymap-drawer/cheatsheet-1.svg && keymap -c keymap_drawer.config.yaml draw -j config/corne_hw.json keymap-drawer/corne_hw.yaml -s Nav Mods BT Accents > keymap-drawer/cheatsheet-2.svg && rsvg-convert -f pdf --page-width 210mm --page-height 297mm --left 17mm --top 10mm --width 176mm --keep-aspect-ratio keymap-drawer/cheatsheet-1.svg keymap-drawer/cheatsheet-2.svg -o keymap-drawer/cheatsheet.pdf", depends-on = ["draw"] }
+
+# `pixi run lint` checks the C in src/ (BUG-8): clang-format with ZMK's
+# style, clang-tidy with .clang-tidy. Its own environment, as the tools
+# weigh over 1 GB: CI's drawing workflow installs only the default one.
+# 18.1.8 is the clang-format ZMK's .pre-commit-config.yaml pins.
+[feature.lint.dependencies]
+clang-tools = "==18.1.8"
+clang = "==18.1.8"
+
+[feature.lint.tasks]
+lint = "python tools/lint_c.py"
+
+[environments]
+lint = ["lint"]
