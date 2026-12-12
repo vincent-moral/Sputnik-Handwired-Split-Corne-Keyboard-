@@ -14,7 +14,8 @@ every .c in src/: otherwise lint stops rather than check less.
 
 Run with `pixi run lint-c` (or `pixi run lint`, which also checks the
 Python) after `pixi run build`; `pixi run lint-c --fix` formats the
-files in place first. Exits 1 on any finding.
+files in place first; `--format-only` runs only clang-format (the git
+hook's check). Exits 1 on any finding.
 """
 
 import glob
@@ -193,16 +194,20 @@ def main() -> None:
         sys.exit("No C files in src/.")
     if not os.path.exists(STYLE):
         sys.exit(f"{STYLE} missing: run `pixi run build` first.")
-    if unknown := [a for a in sys.argv[1:] if a != "--fix"]:
-        sys.exit(f"Unknown argument(s): {' '.join(unknown)}. Only --fix.")
+    if unknown := [a for a in sys.argv[1:] if a not in ("--fix", "--format-only")]:
+        sys.exit(f"Unknown argument(s): {' '.join(unknown)}. Only --fix, --format-only.")
     fix = "--fix" in sys.argv[1:]
-    by_target = central_entries(files)
+    # The git hook's quick check: clang-format needs no build's flags.
+    format_only = "--format-only" in sys.argv[1:]
+    by_target = {} if format_only else central_entries(files)
     mode = ["-i"] if fix else ["--dry-run", "--Werror"]
     failed = subprocess.run(
         ["clang-format", f"--style=file:{STYLE}", *mode, *files],
         check=False,  # reported below; clang-tidy still runs
     ).returncode
     print(f"clang-format: {'FAILED (pixi run lint-c --fix)' if failed else 'OK'}")
+    if format_only:
+        sys.exit(1 if failed else 0)
 
     first = shlex.split(next(iter(by_target.values()))[0]["command"])
     headers(next(a.split("=", 1)[1] for a in first if a.startswith("--sysroot=")))

@@ -1,0 +1,35 @@
+# Git hooks (`pixi run hooks` installs them, once per clone): the quick
+# checks, before each commit, on what is staged. Each calls a pixi task,
+# so the checks are defined once (R1). Slow ones stay manual before a
+# firmware push: `pixi run build`, then `pixi run lint` (DEVELOPER-GUIDE
+# §1 step 3). keymap-editor commits are made on GitHub: CI checks those.
+repos:
+  - repo: local
+    hooks:
+      - id: lint-py
+        name: Python in tools/ (ruff, mypy)
+        entry: pixi run lint-py
+        language: system
+        files: ^(tools/.*\.py|pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+      - id: clang-format
+        name: C in src/ (clang-format)
+        entry: pixi run lint-c --format-only
+        language: system
+        files: ^src/.*\.[ch]$
+        pass_filenames: false
+      - id: drawing
+        # Redraws and audits: if the redrawn drawing differs from the
+        # staged one, pre-commit fails because the hook changed files, so
+        # the drawing goes in the keymap change's commit (R1).
+        name: Drawing redrawn and audited
+        entry: pixi run audit
+        language: system
+        files: ^(config/corne_hw\.(keymap|json)|keymap_drawer\.config\.yaml|tools/audit_drawing\.py|keymap-drawer/.*)$
+        pass_filenames: false
+      - id: locks
+        name: pixi.lock and uv.lock up to date
+        entry: bash -c 'pixi lock --check && pixi run uv lock --check'
+        language: system
+        files: ^(pixi\.toml|pixi\.lock|pyproject\.toml|uv\.lock)$
+        pass_filenames: false

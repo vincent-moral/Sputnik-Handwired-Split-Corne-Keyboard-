@@ -16,9 +16,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-# `pixi run lint-py`: uv installs this group by default.
+# `pixi run lint-py` and the git hooks (.pre-commit-config.yaml): uv
+# installs this group by default.
 dev = [
     "mypy",
+    "pre-commit>=4.7.0",
     "ruff",
     "types-pyyaml",
 ]

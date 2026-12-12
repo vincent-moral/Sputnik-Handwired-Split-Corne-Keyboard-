@@ -27,6 +27,8 @@ build = "uv run --locked python tools/zmk_build.py"
 # The Python in tools/: ruff's lint and format, then mypy --strict
 # (settings in pyproject.toml). `pixi run lint` runs it with lint-c.
 lint-py = "uv run --locked ruff check && uv run --locked ruff format --check && uv run --locked mypy"
+# Installs the git hooks (.pre-commit-config.yaml), once per clone.
+hooks = "uv run --locked pre-commit install"
 cheatsheet = { cmd = "uv run --locked keymap -c keymap_drawer.config.yaml draw -j config/corne_hw.json keymap-drawer/corne_hw.yaml -s Base Low Raise > keymap-drawer/cheatsheet-1.svg && uv run --locked keymap -c keymap_drawer.config.yaml draw -j config/corne_hw.json keymap-drawer/corne_hw.yaml -s Nav Mods BT Accents > keymap-drawer/cheatsheet-2.svg && rsvg-convert -f pdf --page-width 210mm --page-height 297mm --left 17mm --top 10mm --width 176mm --keep-aspect-ratio keymap-drawer/cheatsheet-1.svg keymap-drawer/cheatsheet-2.svg -o keymap-drawer/cheatsheet.pdf", depends-on = ["draw"] }
 
 # `pixi run lint-c` checks the C in src/ (BUG-8): clang-format with ZMK's

@@ -18,7 +18,13 @@ check every change against them.
    `pixi run draw` and commit the redrawn `keymap-drawer/` files **in the
    same commit** as the keymap change (R1). `pixi run audit` redraws and
    checks every legend against what AZERTY types; CI runs it too. GitHub Actions redraws it
-   after every keymap push as a safety net. A new way of doing something
+   after every keymap push as a safety net.
+   **Git hooks** run the quick checks before each commit, on what is
+   staged (`.pre-commit-config.yaml`, since 2026-12-12; `pixi run hooks`
+   installs them once per clone): the Python lint, clang-format, the
+   redraw and audit, the lock files. When the drawing hook fails, it has
+   redrawn `keymap-drawer/`: stage those files and commit again. Never
+   skip a hook with `--no-verify`: fix what it found. A new way of doing something
    also gets a short "how and when to use it" note under its layer: the
    user has to build the habit, and the README is where they look it up.
 3. **Push only with explicit approval.** A push to `main` makes GitHub
