@@ -5,8 +5,8 @@ on:
     # Docs-only pushes don't change the firmware (BUG-2), and neither
     # does the keymap drawing or its setup (FEAT-5), or the local checks
     # in tools/ (FEAT-17), their Python setup (pyproject.toml, uv.lock,
-    # .python-version) and .clang-tidy (BUG-8), or the AI assistants'
-    # repo skills.
+    # .python-version), .clang-tidy (BUG-8) and the git hooks
+    # (.pre-commit-config.yaml), or the AI assistants' repo skills.
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -20,6 +20,7 @@ on:
       - '.github/workflows/draw.yml'
       - 'tools/**'
       - '.clang-tidy'
+      - '.pre-commit-config.yaml'
       - '.claude/**'
   workflow_dispatch:
 
