@@ -109,7 +109,8 @@ Spec), so the fix is a small custom ZMK behavior in this repo.
 3. **Done (2026-12-12):** **Ship** with `ship-firmware`: every job
    green on `dev`, then on `main` at `eb2aaae` (run `48962115714`), no
    annotations; CI compiled the behavior in both left halves only.
-4. **Verify** with `key-check`, after flashing both halves: at home
+4. **Verify** with `key-check`, after `pixi run flash` (the left half
+   only: the right half's file is unchanged, checked 2026-12-12): at home
    (profile 0) and at work (profile 1), `` ` `` types at once, alone and
    doubled; at work, also with the left half on a USB cable; at work,
    niri's `Alt+grave` and `Alt+Shift+grave` switch between one app's

@@ -24,7 +24,16 @@ keyboard's files:
 | Sputnik | `corne_hw_left-nice_nano__zmk-zmk.uf2` | `corne_hw_right-nice_nano__zmk-zmk.uf2` | `settings_reset-nice_nano__zmk-zmk.uf2` |
 | Halcyon Corne | `halcyon_corne_left.uf2` | `halcyon_corne_right.uf2` | `halcyon_settings_reset.uf2` |
 
-Flash both halves with the same build. On the Halcyon (splitkb's docs,
+Both halves run the same build. **`pixi run flash`** does it (since
+2026-12-12): it downloads the latest green build of `main`, says which
+halves need it, then asks you to double-tap reset on each in turn (left
+first) and waits for it. A half whose file is the one it last got is
+skipped: a keymap change only changes the left half's file. It records
+what it flashed on this machine, so after flashing from elsewhere use
+`pixi run flash --all`. `left` or `right` flashes one half, `reset` the
+settings reset (it asks first), `--run ID` picks another build,
+`--halcyon` the other keyboard. Anything unexpected stops it with
+`FLASH FAILED` (the Halcyon's drive is untested). On the Halcyon (splitkb's docs,
 read 2026-11-18): double-tap reset, copy the file to the `HALCYON` drive,
 then press reset once more after flashing, or a bootloader bug drains the
 battery. The first time, flash `halcyon_settings_reset.uf2` on both

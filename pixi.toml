@@ -36,5 +36,16 @@ clang = "==18.1.8"
 [feature.lint.tasks]
 lint = "python tools/lint_c.py"
 
+
+# `pixi run flash left|right|reset` flashes one half in bootloader mode
+# from GitHub's latest successful build on main (tools/flash.py). gh comes
+# from pixi too (R2), in its own environment so CI's stays as it is.
+[feature.flash.dependencies]
+gh = "==2.107.0"
+
+[feature.flash.tasks]
+flash = "python tools/flash.py"
+
 [environments]
 lint = ["lint"]
+flash = ["flash"]

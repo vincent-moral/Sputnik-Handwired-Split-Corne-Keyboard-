@@ -16,7 +16,7 @@ both keyboards: the Sputnik (daily driver) and the Halcyon Corne
 - **BUG-8** ([entry](TODO-bugs.md#bug-8--is-a-dead-key-on-the-work-pc)):
   fixed by the profile-morph behavior (`b13e45b`), shipped on `main` at
   `eb2aaae` (run `48962115714`) with `pixi run lint`. Steps 1-3 done;
-  step 4 waits on the user flashing both halves, then checking at home
+  step 4 waits on the user flashing the left half, then checking at home
   and at work.
 - **FEAT-20** ([entry](TODO-features.md#feat-20-firmware-for-the-halcyon-corne-from-the-same-keymap)):
   step 9: both halves flashed from run `46729144223` on 2026-12-12; a
@@ -54,7 +54,7 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 1. **FEAT-20 step 9:** after a day of use on run `46729144223`'s
    firmware (flashed 2026-12-12): typing as before, wake after 10
    minutes idle, each Bluetooth profile. Then record it in the entry.
-2. **BUG-8 step 4:** the user flashes both halves from run
+2. **BUG-8 step 4:** the user runs `pixi run flash` (left half only) for run
    `48962115714` (`main` at `eb2aaae`) after step 1. Rewrite the key
    check with `key-check` for the entry's step 4 list; close with
    `close-entry` once checked at home and at work.
@@ -63,7 +63,7 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 ## Waiting on the user
 
 - FEAT-20 step 9: report after a day of use (flashed 2026-12-12).
-- BUG-8: flash run `48962115714` on both halves, then test at home and
+- BUG-8: `pixi run flash` (left half only), then test at home and
   at work.
 - The Halcyon Corne itself (not bought, 2026-11-18).
 - FEAT-21: "later".
