@@ -213,7 +213,8 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    2026-12-12): a day of use, sleep and wake, Bluetooth profiles. Then `key-check` can close the
    Sputnik side.
 10. **When the Halcyon arrives:** `settings_reset` then the firmware
-    on both halves, pair as "Halcyon Vincent", and run the key check
+    on both halves, pair as "Halcyon Vincent" (the work PC on profile
+    1: the `` ` `` key depends on it, `BUG-8`), and run the key check
     over every key (a full pass, since everything is new to this
     hardware). Then `close-entry`. Also look again at the three
     settings `corne_hw.conf` and `halcyon_corne.conf` both repeat

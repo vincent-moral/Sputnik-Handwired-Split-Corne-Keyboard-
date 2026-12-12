@@ -132,6 +132,14 @@ row, `[ ]` below), `/` and `?` without Shift.
   held, or Raise tapped again.
 - If no key follows the tap within 1.5 s, it lapses.
 - A fast roll (Raise up just before the key) types the symbol too.
+- `` ` `` types directly on both PCs, not as a dead key, **as long as
+  the work PC stays on Bluetooth profile 1**, on both keyboards (since
+  2026-12-12, BUG-8). The work PC's AZERTY variant (`latin9`) types it
+  from another key, so while profile 1 is selected the key sends that
+  one, even over a USB cable (charging at work is fine). Every other
+  profile gets the home key, which suits the standard French layout.
+  Another `latin9` computer only gets a plain `` ` `` on profile 1,
+  which would mean unpairing the work PC.
 
 ### Mods: how and when to use it
 

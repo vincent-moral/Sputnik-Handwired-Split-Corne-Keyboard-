@@ -1,7 +1,11 @@
-# Makes this repo a ZMK module holding the shield (FEAT-13): ZMK
-# deprecated shields in config/boards. ZMK's build workflow sees this
-# file and adds the repo as a module; config/ keeps the keymap.
+# Makes this repo a ZMK module (FEAT-13): ZMK deprecated shields in
+# config/boards. ZMK's build workflow sees this file and adds the repo as
+# a module; config/ keeps the keymap. It holds the shield (board_root) and
+# the profile-morph behavior (BUG-8: cmake, kconfig, dts_root).
 name: zmk-keyboard-corne-hw
 build:
+  cmake: .
+  kconfig: Kconfig
   settings:
     board_root: .
+    dts_root: .

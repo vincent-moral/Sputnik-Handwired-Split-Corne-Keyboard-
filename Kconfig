@@ -1,0 +1,5 @@
+# The profile-morph behavior (BUG-8), built when the keymap uses it.
+config ZMK_BEHAVIOR_PROFILE_MORPH
+    bool
+    default y
+    depends on DT_HAS_ZMK_BEHAVIOR_PROFILE_MORPH_ENABLED

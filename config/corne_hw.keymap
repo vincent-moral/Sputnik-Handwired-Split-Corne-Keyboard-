@@ -51,6 +51,22 @@
         };
 
         /*
+         * ` on both PCs (BUG-8). Home runs fr(basic), where AltGr+7 types
+         * it; work runs fr(latin9), where AltGr+7 is a dead grave and
+         * AltGr+Shift+P types it. The work PC is on Bluetooth profile 1
+         * (user, 2026-12-12), so the key picks by the selected profile,
+         * even over a USB cable: this repo's own behavior,
+         * src/behaviors/behavior_profile_morph.c.
+         */
+
+        grave: grave_by_profile {
+            compatible = "zmk,behavior-profile-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(N7)>, <&kp RA(LS(P))>;
+            profile = <1>;
+        };
+
+        /*
          * Raise and Low thumbs: holding one is its layer; tapping it
          * alone makes the next key one from a layer, either hand: a raise
          * symbol (FEAT-10, FEAT-14), an accent from Low (FEAT-16).
@@ -155,7 +171,7 @@
 
         raise_layer {
             bindings = <
-&trans  &kp RA(N9)  &kp NUBS  &kp LS(NUBS)  &kp RBKT  &kp LS(SQT)  &kp RA(N0)  &kp N1  &kp BSLH  &kp N4  &kp RA(N7)  &kp BSPC  &kp LCTRL  &kp RA(N4)  &kp N5  &kp MINUS  &kp RA(EQUAL)  &kp EQUAL  &kp RA(N8)  &kp LS(EQUAL)  &kp N6  &kp LS(DOT)  &kp N3  &trans  &trans  &kp RA(N2)  &kp RA(N5)  &kp RA(MINUS)  &kp N8  &kp RA(N3)  &kp RA(N6)  &kp FSLH  &kp COMMA  &kp DOT  &kp LS(M)  &trans  &none  &trans  &kp SPACE  &kp RET  &trans  &mtsl RALT 4
+&trans  &kp RA(N9)  &kp NUBS  &kp LS(NUBS)  &kp RBKT  &kp LS(SQT)  &kp RA(N0)  &kp N1  &kp BSLH  &kp N4  &grave  &kp BSPC  &kp LCTRL  &kp RA(N4)  &kp N5  &kp MINUS  &kp RA(EQUAL)  &kp EQUAL  &kp RA(N8)  &kp LS(EQUAL)  &kp N6  &kp LS(DOT)  &kp N3  &trans  &trans  &kp RA(N2)  &kp RA(N5)  &kp RA(MINUS)  &kp N8  &kp RA(N3)  &kp RA(N6)  &kp FSLH  &kp COMMA  &kp DOT  &kp LS(M)  &trans  &none  &trans  &kp SPACE  &kp RET  &trans  &mtsl RALT 4
             >;
         };
 

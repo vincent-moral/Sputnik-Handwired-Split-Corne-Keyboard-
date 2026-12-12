@@ -30,8 +30,8 @@ _Not yet discussed._
 **Priority:** Medium — breaks plug and play: the same key types `` ` `` at
 home and waits for a second key at work (seen 2026-10-20).
 
-**Complexity:** _Not yet discussed._ No single keycode types `` ` `` on
-both layouts (see Spec), so the fix needs a decision from the user.
+**Complexity:** Medium — no keycode types `` ` `` on both layouts (see
+Spec), so the fix is a small custom ZMK behavior in this repo.
 
 ### Spec
 - **Cause (found 2026-12-09):** the two PCs run different AZERTY
@@ -72,9 +72,51 @@ both layouts (see Spec), so the fix needs a decision from the user.
     different connections.
   - *Fallbacks:* tap for home and double-tap for work on the same key; or
     keep the dead key and press Space after it at work.
+- **Decided (user, 2026-12-12):** the custom behavior. While Bluetooth
+  profile 1 (work) is selected the key sends `RA(LS(P))`, even over a
+  USB cable (with ZMK's default output setting, USB first, which the
+  keymap never changes, ZMK types over USB whenever one is plugged in,
+  so charging at work would otherwise bring the dead key back: found in
+  review);
+  every other profile (home on 0, the phone and the Steam Deck on
+  others) sends `RA(N7)`. The Halcyon Corne gets the same key: the work
+  PC goes on its profile 1 too (FEAT-20 step 10). The phone and the Steam Deck are assumed to
+  run fr(basic) and are untested (R3): check them the first time `` ` ``
+  is needed there. keymap-editor isn't tested with the new behavior: the
+  user works through this repo now (2026-12-12); test it if they use the
+  editor again.
 
 ### Implementation Plan
-_Not yet discussed._
+1. **Done (2026-12-12):** **Behavior** `zmk,behavior-profile-morph`, in
+   this repo's ZMK module: `src/behaviors/behavior_profile_morph.c`
+   (modelled on ZMK's `behavior_mod_morph.c` at the pinned commit), its
+   binding in `dts/bindings/behaviors/`, `CMakeLists.txt` and `Kconfig`
+   at the root (central half only, as ZMK's own behaviors), and
+   `cmake`, `kconfig`, `dts_root` in `zephyr/module.yml`. It reads
+   `zmk_ble_active_profile_index()`, whatever the transport; a build
+   check rejects a profile that doesn't exist. Reviewed by an
+   independent assistant: its five points are fixed here. Formatted
+   with clang-format 18.1.8 and ZMK's `.clang-format` (the version
+   ZMK's pre-commit pins); clang-tidy 18.1.8 (analyzer, bugprone,
+   cert, misc, performance, portability, readability) leaves only
+   `CONFIG_*` include warnings (they come from `-imacros autoconf.h`)
+   and a cognitive complexity that Zephyr's `LOG_ERR` expansion makes
+   up (1 and 2 without it).
+2. **Done (2026-12-12):** **Keymap:** `&grave` replaces `&kp RA(N7)` on
+   Raise; legend in `keymap_drawer.config.yaml`; `tools/audit_drawing.py`
+   reads both keycodes from the keymap and checks the work one against
+   fr(latin9); README note under "Raise symbols".
+   `pixi run audit` and `pixi run build` (every target of both
+   keyboards) pass.
+3. **Ship** with `ship-firmware`, after the user approves the push.
+4. **Verify** with `key-check`, after flashing both halves: at home
+   (profile 0) and at work (profile 1), `` ` `` types at once, alone and
+   doubled; at work, also with the left half on a USB cable; at work,
+   niri's `Alt+grave` and `Alt+Shift+grave` switch between one app's
+   windows (they may match or not: the key now sends
+   Alt+AltGr+Shift+P), and ` in kitty and LazyVim triggers no Shift+P
+   shortcut. If the key does nothing at all, the behavior isn't in the
+   firmware (a build passes without it). Then `close-entry`.
 
 ### Prerequisites
 - **Done (2026-12-09):** the work PC's layout (see Spec).

@@ -78,7 +78,8 @@ parse_config:
     "&kp RA(N4)": "{"
     "&kp RA(N5)": "["
     "&kp RA(N6)": "|"
-    "&kp RA(N7)": "`"
+    # ` from AltGr+7 at home, AltGr+Shift+P at work (BUG-8)
+    "&grave": "`"
     "&kp RA(N8)": \
     "&kp RA(N9)": {t: "^", s: plain}
     "&kp RA(MINUS)": "]"

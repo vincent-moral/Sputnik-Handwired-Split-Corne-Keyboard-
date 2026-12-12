@@ -1,0 +1,15 @@
+# The profile-morph behavior (BUG-8): the first binding, or the second
+# while Bluetooth profile `profile` is selected (even when typing over USB).
+description: Profile Morph Behavior
+
+compatible: "zmk,behavior-profile-morph"
+
+include: zero_param.yaml
+
+properties:
+  bindings:
+    type: phandle-array
+    required: true
+  profile:
+    type: int
+    required: true
