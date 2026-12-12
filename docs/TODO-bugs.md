@@ -106,7 +106,9 @@ Spec), so the fix is a small custom ZMK behavior in this repo.
    fr(latin9); README note under "Raise symbols".
    `pixi run audit` and `pixi run build` (every target of both
    keyboards) pass.
-3. **Ship** with `ship-firmware`, after the user approves the push.
+3. **Done (2026-12-12):** **Ship** with `ship-firmware`: every job
+   green on `dev`, then on `main` at `eb2aaae` (run `48962115714`), no
+   annotations; CI compiled the behavior in both left halves only.
 4. **Verify** with `key-check`, after flashing both halves: at home
    (profile 0) and at work (profile 1), `` ` `` types at once, alone and
    doubled; at work, also with the left half on a USB cable; at work,
