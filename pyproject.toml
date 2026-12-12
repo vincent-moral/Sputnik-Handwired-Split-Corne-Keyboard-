@@ -1,0 +1,62 @@
+# The Python of this repo: the scripts in tools/ and the keymap drawer.
+# uv manages it (uv.lock pins every package, .python-version the
+# interpreter: R2); pixi pins uv itself and the non-Python tools, and its
+# tasks run everything through `uv run --locked` (pixi.toml).
+[project]
+name = "sputnik-corne-tools"
+version = "0"
+description = "Scripts that draw, check, build and flash this keymap"
+requires-python = "==3.12.*"
+dependencies = [
+    # Draws the README's layers (FEAT-5).
+    "keymap-drawer==0.23.0",
+    # build.yaml and the drawing, read by tools/zmk_build.py and
+    # tools/audit_drawing.py.
+    "pyyaml>=6.0.3",
+]
+
+[dependency-groups]
+# `pixi run lint-py`: uv installs this group by default.
+dev = [
+    "mypy",
+    "ruff",
+    "types-pyyaml",
+]
+
+[tool.uv]
+# Scripts, not a package to install.
+package = false
+# Only uv's own interpreter, at the version in .python-version: never
+# the system's or pixi's.
+python-preference = "only-managed"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "RUF",      # ruff's own
+    "PL",       # pylint
+    "S",        # bandit: subprocess and file handling
+]
+ignore = [
+    "PLR2004",  # magic values: the scripts compare with literal file names
+    "S603",     # subprocess without shell: that is the safe form, always used here
+    "S607",     # partial executable paths: podman, gh, clang-* come from PATH on purpose
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Long reports of what a key types are clearer in one function.
+"tools/audit_drawing.py" = ["PLR0912"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["tools"]

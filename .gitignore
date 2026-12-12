@@ -3,3 +3,5 @@ keymap-drawer/cheatsheet*
 # Local firmware builds (FEAT-17): ZMK, Zephyr and the build output
 .zmk/
 __pycache__/
+# uv's environment for the Python in tools/ (pyproject.toml)
+.venv/

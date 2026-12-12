@@ -35,8 +35,8 @@ import shutil
 import subprocess
 import sys
 import time
-from typing import NoReturn
 from datetime import datetime
+from typing import Any, NoReturn
 from zoneinfo import ZoneInfo
 
 from zmk_build import WORKSPACE
@@ -47,33 +47,46 @@ UF2_MAGIC = b"UF2\n"
 WAIT_FOR_DRIVE_S = 60
 REBOOT_TIMEOUT_S = 15
 RECORD = os.path.join(WORKSPACE, "flashed.json")
+# gh's JSON for a run, and the record: board -> half -> {run, sha256, flashed}.
+Run = dict[str, Any]
+Record = dict[str, dict[str, dict[str, Any]]]
 PARIS = ZoneInfo("Europe/Paris")
 # Board-ID in INFO_UF2.TXT -> keyboard, and each half's file in the
 # artifact (README "Building and flashing" lists the same files).
 KEYBOARDS = {
-    "nicenano": ("Sputnik", {"left": "corne_hw_left-nice_nano__zmk-zmk.uf2",
-                             "right": "corne_hw_right-nice_nano__zmk-zmk.uf2",
-                             "reset": "settings_reset-nice_nano__zmk-zmk.uf2"}),
-    "halcyon": ("Halcyon Corne", {"left": "halcyon_corne_left.uf2",
-                                  "right": "halcyon_corne_right.uf2",
-                                  "reset": "halcyon_settings_reset.uf2"}),
+    "nicenano": (
+        "Sputnik",
+        {
+            "left": "corne_hw_left-nice_nano__zmk-zmk.uf2",
+            "right": "corne_hw_right-nice_nano__zmk-zmk.uf2",
+            "reset": "settings_reset-nice_nano__zmk-zmk.uf2",
+        },
+    ),
+    "halcyon": (
+        "Halcyon Corne",
+        {
+            "left": "halcyon_corne_left.uf2",
+            "right": "halcyon_corne_right.uf2",
+            "reset": "halcyon_settings_reset.uf2",
+        },
+    ),
 }
 KEY_CHECK = "the Sputnik Key Check page (tools/key-check.html)"
 
 
-def die(message) -> NoReturn:
+def die(message: str) -> NoReturn:
     print(f"FLASH FAILED: {message}", file=sys.stderr)
     sys.exit(1)
 
 
-def gh(*args):
-    r = subprocess.run(["gh", *args], capture_output=True, text=True)
+def gh(*args: str) -> str:
+    r = subprocess.run(["gh", *args], check=False, capture_output=True, text=True)
     if r.returncode:
         die(f"gh {' '.join(args)}:\n{r.stderr.strip()}")
     return r.stdout
 
 
-def parse(argv):
+def parse(argv: list[str]) -> tuple[str, str | None, str]:
     """(mode, run id or None, board key)."""
     args, run_id, board = list(argv), None, "nicenano"
     if "--halcyon" in args:
@@ -97,14 +110,28 @@ def parse(argv):
 FIELDS = "databaseId,headSha,headBranch,conclusion,createdAt,displayTitle,workflowName"
 
 
-def pick_run(run_id):
+def pick_run(run_id: str | None) -> Run:
     """The run to flash: the latest green firmware build on main, or the one named."""
     if run_id is None:
-        runs = json.loads(gh("run", "list", "--workflow", WORKFLOW, "--branch", "main",
-                             "--status", "success", "--limit", "1", "--json", FIELDS))
+        runs = json.loads(
+            gh(
+                "run",
+                "list",
+                "--workflow",
+                WORKFLOW,
+                "--branch",
+                "main",
+                "--status",
+                "success",
+                "--limit",
+                "1",
+                "--json",
+                FIELDS,
+            )
+        )
         if not runs:
             die("no successful firmware build on main.")
-        run = runs[0]
+        run: Run = runs[0]
     else:
         run = json.loads(gh("run", "view", run_id, "--json", FIELDS))
     # Checked for a named run, and again for the listed one: never trust a filter.
@@ -117,7 +144,7 @@ def pick_run(run_id):
     return run
 
 
-def download(run_id, files):
+def download(run_id: int, files: dict[str, str]) -> str:
     """The artifact's folder; downloaded whole into a temporary folder
     first, so an interrupted download never looks complete."""
     folder = os.path.join(WORKSPACE, "firmware", str(run_id))
@@ -137,45 +164,55 @@ def download(run_id, files):
     return folder
 
 
-def sha256(path):
+def sha256(path: str) -> str:
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def load_record():
+def load_record() -> Record:
     if not os.path.exists(RECORD):
         return {}
     try:
         with open(RECORD) as f:
-            return json.load(f)
+            record: Record = json.load(f)
+            return record
     except ValueError as e:
         die(f"{RECORD} is corrupt ({e}): delete it, then flash with --all.")
 
 
-def write_record(record):
+def write_record(record: Record) -> None:
     os.makedirs(os.path.dirname(RECORD), exist_ok=True)
     with open(RECORD + ".tmp", "w") as f:
         json.dump(record, f, indent=1)
     os.replace(RECORD + ".tmp", RECORD)
 
 
-def record_flash(board, half, run_id, digest):
+def record_flash(board: str, half: str, run_id: int, digest: str) -> None:
     record = load_record()
     record.setdefault(board, {})[half] = {
-        "run": run_id, "sha256": digest,
-        "flashed": datetime.now(PARIS).strftime("%Y-%m-%d %H:%M")}
+        "run": run_id,
+        "sha256": digest,
+        "flashed": datetime.now(PARIS).strftime("%Y-%m-%d %H:%M"),
+    }
     write_record(record)
 
 
-def uf2_drives():
+def uf2_drives() -> tuple[list[tuple[str, str, str]], list[str]]:
     """[(device, mount point, INFO_UF2.TXT text)] for the UF2 drives
     plugged in, mounting them if needed; and the USB block devices that
     wouldn't mount, for the error message."""
-    out = subprocess.run(["lsblk", "-J", "-p", "-o", "NAME,TRAN,MOUNTPOINT"],
-                         check=True, capture_output=True, text=True).stdout
-    found = []
+    lsblk = subprocess.run(
+        ["lsblk", "-J", "-p", "-o", "NAME,TRAN,MOUNTPOINT"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if lsblk.returncode:
+        die(f"lsblk failed: {lsblk.stderr.strip()}")
+    out = lsblk.stdout
+    found: list[dict[str, Any]] = []
 
-    def walk(devices, tran=None):
+    def walk(devices: list[dict[str, Any]], tran: str | None = None) -> None:
         for d in devices:
             t = d.get("tran") or tran
             if t == "usb" and not d.get("children"):
@@ -183,12 +220,17 @@ def uf2_drives():
             walk(d.get("children", []), t)
 
     walk(json.loads(out)["blockdevices"])
-    drives, unmountable = [], []
+    drives: list[tuple[str, str, str]] = []
+    unmountable: list[str] = []
     for d in found:
         mount = d.get("mountpoint")
         if not mount:
-            r = subprocess.run(["udisksctl", "mount", "-b", d["name"]],
-                               capture_output=True, text=True)
+            r = subprocess.run(
+                ["udisksctl", "mount", "-b", d["name"]],
+                check=False,  # an empty card reader doesn't mount: reported on timeout
+                capture_output=True,
+                text=True,
+            )
             if r.returncode:
                 unmountable.append(f"  {d['name']}: {r.stderr.strip()}")
                 continue
@@ -200,37 +242,52 @@ def uf2_drives():
     return drives, unmountable
 
 
-def wait_for_drive(board, which):
+def wait_for_drive(board: str, which: str) -> tuple[str, str]:
     """(device, mount point) of the drive of the half named `which`, once
     it appears and is the expected keyboard's."""
     keyboard = KEYBOARDS[board][0]
-    print(f"Double-tap reset on the {keyboard}'s {which} "
-          f"(waiting up to {WAIT_FOR_DRIVE_S} s)...", flush=True)
+    print(
+        f"Double-tap reset on the {keyboard}'s {which} (waiting up to {WAIT_FOR_DRIVE_S} s)...",
+        flush=True,
+    )
     deadline = time.monotonic() + WAIT_FOR_DRIVE_S
     while True:
         drives, unmountable = uf2_drives()
         if len(drives) > 1:
-            die("several UF2 drives: " + ", ".join(m for _, m, _ in drives)
-                + ". Plug in only the half to flash.")
+            die(
+                "several UF2 drives: "
+                + ", ".join(m for _, m, _ in drives)
+                + ". Plug in only the half to flash."
+            )
         if drives:
             device, mount, text = drives[0]
             seen = next((k for k in KEYBOARDS if k in text.lower()), None)
             if seen is None:
-                die(f"unknown board at {mount}: add its Board-ID to KEYBOARDS in "
-                    f"tools/flash.py.\n{text}")
+                die(
+                    f"unknown board at {mount}: add its Board-ID to KEYBOARDS in "
+                    f"tools/flash.py.\n{text}"
+                )
             if seen != board:
                 other = "with --halcyon" if seen == "halcyon" else "without --halcyon"
-                die(f"this is the {KEYBOARDS[seen][0]}'s drive, not the {keyboard}'s: "
-                    f"run it {other}.")
+                die(
+                    f"this is the {KEYBOARDS[seen][0]}'s drive, not the {keyboard}'s: "
+                    f"run it {other}."
+                )
             return device, mount
         if time.monotonic() > deadline:
-            die(f"no half in bootloader mode within {WAIT_FOR_DRIVE_S} s."
-                + ("\nUSB drives that didn't mount (an empty card reader is normal):\n"
-                   + "\n".join(unmountable) if unmountable else ""))
+            die(
+                f"no half in bootloader mode within {WAIT_FOR_DRIVE_S} s."
+                + (
+                    "\nUSB drives that didn't mount (an empty card reader is normal):\n"
+                    + "\n".join(unmountable)
+                    if unmountable
+                    else ""
+                )
+            )
         time.sleep(0.5)
 
 
-def copy(uf2, device, mount):
+def copy(uf2: str, device: str, mount: str) -> None:
     """Copy, then wait for the half to reboot (its drive goes away). An
     error while the drive is still there is a real failure."""
     print(f"  {os.path.basename(uf2)} -> {mount}", flush=True)
@@ -244,62 +301,81 @@ def copy(uf2, device, mount):
             synced = True
     except OSError as e:
         if not synced:
-            die(f"copy to {mount} failed before all of it reached the half ({e}). Double-tap "
-                "reset and flash again: the bootloader survives a half-written firmware.")
+            die(
+                f"copy to {mount} failed before all of it reached the half ({e}). Double-tap "
+                "reset and flash again: the bootloader survives a half-written firmware."
+            )
         if os.path.exists(device):
             die(f"closing {target} failed while the drive is still there: {e}")
         # All of it was written; the half rebooted before the file was closed.
     deadline = time.monotonic() + REBOOT_TIMEOUT_S
     while os.path.exists(device):
         if time.monotonic() > deadline:
-            die(f"the half didn't reboot within {REBOOT_TIMEOUT_S} s: its drive {device} is "
-                "still there, so the firmware was probably not taken. Look at the drive.")
+            die(
+                f"the half didn't reboot within {REBOOT_TIMEOUT_S} s: its drive {device} is "
+                "still there, so the firmware was probably not taken. Look at the drive."
+            )
         time.sleep(0.5)
 
 
-def halcyon_reminder(board):
+def halcyon_reminder(board: str) -> None:
     if board == "halcyon":
         print("  Halcyon: press reset once more now (bootloader bug that drains the battery).")
 
 
-def confirm(question):
+def confirm(question: str) -> None:
     if not sys.stdin.isatty():
         die(f"{question} needs an answer: run it in a terminal.")
     if input(f"{question} [y/N] ").strip().lower() != "y":
         die("cancelled.")
 
 
-def plan(mode, board, files, folder):
+def plan(mode: str, board: str, files: dict[str, str], folder: str) -> list[str]:
     """The halves to flash, saying why for each."""
     if mode in ("left", "right"):
         return [mode]
-    halves, record = [], load_record().get(board, {})
+    halves: list[str] = []
+    record = load_record().get(board, {})
     for half in ("left", "right"):
         last = record.get(half)
-        if mode == "guided" and last and last["sha256"] == sha256(os.path.join(folder, files[half])):
-            print(f"  {half}: same file as run {last['run']} (flashed {last['flashed']} "
-                  "from this machine): skipped")
+        if (
+            mode == "guided"
+            and last
+            and last["sha256"] == sha256(os.path.join(folder, files[half]))
+        ):
+            print(
+                f"  {half}: same file as run {last['run']} (flashed {last['flashed']} "
+                "from this machine): skipped"
+            )
             continue
-        why = ("--all" if mode == "all" else
-               "no record of its last flash here" if not last else "new file")
+        why = (
+            "--all"
+            if mode == "all"
+            else "no record of its last flash here"
+            if not last
+            else "new file"
+        )
         print(f"  {half}: {why}: to flash")
         halves.append(half)
     return halves
 
 
-def main():
+def main() -> None:
     mode, run_id, board = parse(sys.argv[1:])
     keyboard, files = KEYBOARDS[board]
     run = pick_run(run_id)
     folder = download(run["databaseId"], files)
     when = datetime.fromisoformat(run["createdAt"].replace("Z", "+00:00")).astimezone(PARIS)
-    print(f"{keyboard}, run {run['databaseId']} (main {run['headSha'][:7]}, "
-          f"{when:%Y-%m-%d %H:%M} Paris): {run['displayTitle']}")
+    print(
+        f"{keyboard}, run {run['databaseId']} (main {run['headSha'][:7]}, "
+        f"{when:%Y-%m-%d %H:%M} Paris): {run['displayTitle']}"
+    )
     halcyon = " --halcyon" if board == "halcyon" else ""
 
     if mode == "reset":
-        confirm(f"settings_reset clears every pairing of the {keyboard} half you plug in. "
-                "Continue?")
+        confirm(
+            f"settings_reset clears every pairing of the {keyboard} half you plug in. Continue?"
+        )
         device, mount = wait_for_drive(board, "half to reset")
         copy(os.path.join(folder, files["reset"]), device, mount)
         halcyon_reminder(board)
@@ -308,9 +384,11 @@ def main():
         record = load_record()
         record.pop(board, None)
         write_record(record)
-        print("Done: that half is reset. Reset the other half too, then "
-              f"`pixi run flash --all{halcyon}` and pair each computer again "
-              "(the work PC on profile 1).")
+        print(
+            "Done: that half is reset. Reset the other half too, then "
+            f"`pixi run flash --all{halcyon}` and pair each computer again "
+            "(the work PC on profile 1)."
+        )
         return
 
     halves = plan(mode, board, files, folder)

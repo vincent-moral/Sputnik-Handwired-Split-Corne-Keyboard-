@@ -21,26 +21,33 @@ import shlex
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
 
 import yaml
 
 # What CI pulled for zmkfirmware/zmk-build-arm:stable (checked 2026-10-18).
-IMAGE = ("docker.io/zmkfirmware/zmk-build-arm@sha256:"
-         "edb1c953438c6f720ddb79c3762f3972013b7fbbaf4fff3592fc869983e7afc5")
+IMAGE = (
+    "docker.io/zmkfirmware/zmk-build-arm@sha256:"
+    "edb1c953438c6f720ddb79c3762f3972013b7fbbaf4fff3592fc869983e7afc5"
+)
 WORKSPACE = ".zmk"
 
 
-def targets():
+def targets() -> Iterator[tuple[str, str, list[str]]]:
+    """(name, shield, west build arguments) for each target in build.yaml."""
     # A target is named by its artifact-name, like CI's files (FEAT-20:
     # both keyboards have a settings_reset), or else by its shield.
-    for t in yaml.safe_load(open("build.yaml"))["include"]:
+    with open("build.yaml") as f:
+        include = yaml.safe_load(f)["include"]
+    for t in include:
         name = t.get("artifact-name") or (
-            t["shield"] + (f"-{t['snippet']}" if t.get("snippet") else ""))
+            t["shield"] + (f"-{t['snippet']}" if t.get("snippet") else "")
+        )
         args = ["-b", t["board"]] + (["-S", t["snippet"]] if t.get("snippet") else [])
         yield name, t["shield"], args
 
 
-def main():
+def main() -> None:
     if not shutil.which("podman"):
         sys.exit("podman not found: install it from the system's packages.")
     os.makedirs(WORKSPACE, exist_ok=True)
@@ -51,7 +58,8 @@ def main():
     # Quoted: a shield can be several words ("halcyon_corne_left mod_battery_lipo").
     builds = "\n".join(
         f"build {shlex.quote(name)} {shlex.quote(shield)} {shlex.join(args)}"
-        for name, shield, args in targets())
+        for name, shield, args in targets()
+    )
     script = f"""set -euo pipefail
 [ -d .west ] || west init -l config
 west update --fetch-opt=--filter=tree:0 >/dev/null 2>&1
@@ -71,16 +79,34 @@ failed=0
 exit $failed
 """
     ws = os.path.abspath(WORKSPACE)
-    run = subprocess.run(["podman", "run", "--rm", "--userns=keep-id", "-v", f"{ws}:/ws",
-                          "-v", f"{os.getcwd()}:/module:ro", "-w", "/ws",
-                          IMAGE, "bash", "-c", script])
+    run = subprocess.run(
+        [
+            "podman",
+            "run",
+            "--rm",
+            "--userns=keep-id",
+            "-v",
+            f"{ws}:/ws",
+            "-v",
+            f"{os.getcwd()}:/module:ro",
+            "-w",
+            "/ws",
+            IMAGE,
+            "bash",
+            "-c",
+            script,
+        ],
+        check=False,  # a failed target is reported below, with its log
+    )
     # The lines worth comparing with the CI log.
     wanted = re.compile(r"^(warning|CMake Dep|.*warning:|.*error:)|FLASH:|RAM:")
     for name, _, _ in targets():
         log = os.path.join(WORKSPACE, f"build-{name}.log")
         if os.path.exists(log):
             print(f"== {name}")
-            for line in sorted(set(l.rstrip() for l in open(log) if wanted.search(l))):
+            with open(log) as f:
+                lines = {line.rstrip() for line in f if wanted.search(line)}
+            for line in sorted(lines):
                 print(line)
     sys.exit(run.returncode)
 

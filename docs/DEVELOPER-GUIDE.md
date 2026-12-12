@@ -27,11 +27,14 @@ check every change against them.
    - Before pushing firmware, `pixi run build` builds every target
      locally in CI's container (podman needed): a failing build never
      reaches GitHub. Its `.uf2` files are never flashed.
-   - C code in `src/` (our own ZMK behaviors, since `BUG-8`) also passes
-     `pixi run lint` after that build: clang-format with ZMK's style,
-     clang-tidy with `.clang-tidy`, both pinned. `pixi run lint --fix`
-     formats in place. A finding is fixed, or silenced in `.clang-tidy`
-     with a comment saying why (R4), never ignored.
+   - `pixi run lint` checks all the code, after that build: the Python
+     in `tools/` (`lint-py`: ruff's lint and format, mypy --strict,
+     settings in `pyproject.toml`; CI's drawing workflow runs it too) and
+     the C in `src/` (`lint-c`, our own ZMK behaviors since `BUG-8`:
+     clang-format with ZMK's style, clang-tidy with `.clang-tidy`).
+     `pixi run uv run ruff format` and `pixi run lint-c --fix` format in
+     place. A finding is fixed, or silenced in the tool's settings with a
+     comment saying why (R4), never ignored.
    - Firmware changes go to a `dev` branch first. Once its build is
      green (every job and annotation read), fast-forward `main` to it and
      delete `dev`. If the drawing workflow added a "redraw the keymap"
@@ -128,6 +131,11 @@ copying anywhere else.
 A floating version changes the firmware without a commit: ZMK on
 `main` can change what a binding does between two builds of the same
 keymap ([`BUG-1`](RESOLVED.md#bug-1-zmk-and-its-build-workflow-floated-on-main)). Tools come from pixi when it has them.
+Python is uv's (since 2026-12-12): `pyproject.toml` lists the packages,
+`uv.lock` pins them, `.python-version` pins the interpreter, and pixi
+pins uv and runs every Python command through `uv run --locked`. A new
+package goes in `pyproject.toml` with `pixi run uv add`, never in
+`pixi.toml`.
 
 ### R3. Check how the tool behaves; don't assume it
 Before relying on how ZMK, the OS layout or an app handles a key,
