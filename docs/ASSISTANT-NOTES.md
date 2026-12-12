@@ -39,6 +39,15 @@ adds what the guide doesn't say (R1: link, don't copy).
   "Super on the left pinky" was copied on 2026-12-01 when home-row mods
   had put Super on both pinkies.
 
+- **Check "Effect on push" against `build.yml`'s `paths-ignore`**
+  before writing it: a commit that edits `build.yml` itself always
+  starts a firmware build, and so does any new top-level file not in
+  the list (`.pre-commit-config.yaml` did, 2026-12-12).
+- **Which halves need a new firmware is a file comparison:** GitHub's
+  builds are byte-reproducible (checked 2026-12-12), and a keymap
+  change leaves the right half's `.uf2` unchanged. `pixi run flash`
+  compares them; don't answer "both halves" by reflex.
+
 ## Habits for this machine
 
 - **zsh treats `=====` as a command** in an echo. Use `---`.
@@ -55,6 +64,9 @@ adds what the guide doesn't say (R1: link, don't copy).
   available here. To squash a fixup into the last commit: `git commit
   --amend`; deeper: detached checkout, `cherry-pick -n`, `--amend`,
   cherry-pick the rest, `git branch -f main`.
+- **Rootless podman doesn't see a bind mount of `~/.cache`** (tried
+  2026-12-12 for pixi's clang environment): copy what the container
+  must read into `.zmk/`, or copy out of the image, as `lint_c.py` does.
 - **No `node` on this machine:** the key-check page's JavaScript can't
   be syntax-checked before publishing. If the page shows nothing, look
   at its `CHECKS` block first.
