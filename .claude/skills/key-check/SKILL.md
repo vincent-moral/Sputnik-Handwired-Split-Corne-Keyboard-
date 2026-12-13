@@ -22,7 +22,9 @@ file is the source; the publish adds its own document wrapper.
 3. **Bump `RES`** (e.g. `res-MMDD`) so old results don't carry over,
    and update the report header in `renderReport` (date and IDs).
 4. **Publish** with the Artifact tool from `tools/key-check.html` to the
-   URL above (read it first if this session hasn't). Commit the page as
+   URL above (read it first if this session hasn't). `publish_files`
+   refuses the file (it starts with a comment, not `<!DOCTYPE html>`;
+   2026-12-13): apply the repo diff with `edit_version` instead. Commit the page as
    `chore(<ID>): key check for <what>`, "Effect on push: docs only"
    (`tools/**` starts no build).
 5. **Results:** the user pastes the report. Record in the entry only
