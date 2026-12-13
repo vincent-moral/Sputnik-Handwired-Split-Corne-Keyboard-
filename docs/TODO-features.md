@@ -209,9 +209,13 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    keymap.
 8. **Done (2026-12-01):** **Ship** with `ship-firmware`: all six jobs
    green on `dev`, then on `main` at `6b80dd1` (no annotations).
-9. **Sputnik check**, flashed from that build (both halves flashed
-   2026-12-12): a day of use, sleep and wake, Bluetooth profiles. Then `key-check` can close the
-   Sputnik side.
+9. **Done (2026-12-13):** **Sputnik check**, flashed from that build
+   (both halves flashed 2026-12-12, run `46729144223`). After a day of
+   use at home (user, 2026-12-13): types as before, and waking from
+   sleep feels better than on upstream ZMK. Unverified why; the fork's
+   `pm.c` change (a device that fails to suspend no longer cancels
+   sleep) is a candidate. The work PC's profile 1 is checked with
+   `BUG-8` step 4, which flashes the left half again anyway.
 10. **When the Halcyon arrives:** `settings_reset` then the firmware
     on both halves, pair as "Halcyon Vincent" (the work PC on profile
     1: the `` ` `` key depends on it, `BUG-8`), and run the key check
