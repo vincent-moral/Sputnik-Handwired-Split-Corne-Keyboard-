@@ -15,6 +15,7 @@ the first time) stays in .zmk/, which git ignores.
 Run with `pixi run build`.
 """
 
+import logging
 import os
 import re
 import shlex
@@ -24,6 +25,8 @@ import sys
 from collections.abc import Iterator
 
 import yaml
+
+logger = logging.getLogger(__name__)
 
 # What CI pulled for zmkfirmware/zmk-build-arm:stable (checked 2026-10-18).
 IMAGE = (
@@ -49,7 +52,8 @@ def targets() -> Iterator[tuple[str, str, list[str]]]:
 
 def main() -> None:
     if not shutil.which("podman"):
-        sys.exit("podman not found: install it from the system's packages.")
+        logger.error("podman not found: install it from the system's packages.")
+        sys.exit(1)
     os.makedirs(WORKSPACE, exist_ok=True)
     # A fresh copy of config/ each time, so the build sees the working tree.
     shutil.rmtree(os.path.join(WORKSPACE, "config"), ignore_errors=True)
@@ -103,13 +107,14 @@ exit $failed
     for name, _, _ in targets():
         log = os.path.join(WORKSPACE, f"build-{name}.log")
         if os.path.exists(log):
-            print(f"== {name}")
+            logger.info("== %s", name)
             with open(log) as f:
                 lines = {line.rstrip() for line in f if wanted.search(line)}
             for line in sorted(lines):
-                print(line)
+                logger.info(line)
     sys.exit(run.returncode)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(format="%(message)s", level=logging.INFO)
     main()

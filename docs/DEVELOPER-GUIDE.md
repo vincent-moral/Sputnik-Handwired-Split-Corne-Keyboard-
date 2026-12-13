@@ -35,7 +35,8 @@ check every change against them.
      reaches GitHub. Its `.uf2` files are never flashed.
    - `pixi run lint` checks all the code, after that build: the Python
      in `tools/` (`lint-py`: ruff's lint and format, mypy --strict,
-     settings in `pyproject.toml`; CI's drawing workflow runs it too) and
+     settings in `pyproject.toml`; CI's drawing workflow runs it too; the
+     tools write through `logging`, never `print`: ruff's `T20`) and
      the C in `src/` (`lint-c`, our own ZMK behaviors since `BUG-8`:
      clang-format with ZMK's style, clang-tidy with `.clang-tidy`).
      `pixi run uv run ruff format` and `pixi run lint-c --fix` format in

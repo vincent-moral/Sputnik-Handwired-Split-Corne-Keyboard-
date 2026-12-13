@@ -31,6 +31,7 @@ that doesn't reboot.
 
 import hashlib
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -41,6 +42,8 @@ from typing import Any, NoReturn
 from zoneinfo import ZoneInfo
 
 from zmk_build import WORKSPACE
+
+logger = logging.getLogger(__name__)
 
 WORKFLOW = "build.yml"
 USAGE = "Usage: pixi run flash [--all | left | right | reset] [--run ID] [--halcyon]"
@@ -76,7 +79,7 @@ KEY_CHECK = "the Sputnik Key Check page (tools/key-check.html)"
 
 
 def die(message: str) -> NoReturn:
-    print(f"FLASH FAILED: {message}", file=sys.stderr)
+    logger.error("FLASH FAILED: %s", message)
     sys.exit(1)
 
 
@@ -247,9 +250,8 @@ def wait_for_drive(board: str, which: str) -> tuple[str, str]:
     """(device, mount point) of the drive of the half named `which`, once
     it appears and is the expected keyboard's."""
     keyboard = KEYBOARDS[board][0]
-    print(
-        f"Double-tap reset on the {keyboard}'s {which} (waiting up to {WAIT_FOR_DRIVE_S} s)...",
-        flush=True,
+    logger.info(
+        "Double-tap reset on the %s's %s (waiting up to %d s)...", keyboard, which, WAIT_FOR_DRIVE_S
     )
     deadline = time.monotonic() + WAIT_FOR_DRIVE_S
     while True:
@@ -300,7 +302,7 @@ def copy(uf2: str, device: str, mount: str) -> None:
     back as ZMK a second later. An error with the drive gone is
     therefore a reboot; the key check confirms the new firmware.
     """
-    print(f"  {os.path.basename(uf2)} -> {mount}", flush=True)
+    logger.info("  %s -> %s", os.path.basename(uf2), mount)
     target = os.path.join(mount, os.path.basename(uf2))
     try:
         with open(uf2, "rb") as src, open(target, "wb") as dst:
@@ -327,7 +329,9 @@ def copy(uf2: str, device: str, mount: str) -> None:
 
 def halcyon_reminder(board: str) -> None:
     if board == "halcyon":
-        print("  Halcyon: press reset once more now (bootloader bug that drains the battery).")
+        logger.info(
+            "  Halcyon: press reset once more now (bootloader bug that drains the battery)."
+        )
 
 
 def confirm(question: str) -> None:
@@ -350,9 +354,11 @@ def plan(mode: str, board: str, files: dict[str, str], folder: str) -> list[str]
             and last
             and last["sha256"] == sha256(os.path.join(folder, files[half]))
         ):
-            print(
-                f"  {half}: same file as run {last['run']} (flashed {last['flashed']} "
-                "from this machine): skipped"
+            logger.info(
+                "  %s: same file as run %s (flashed %s from this machine): skipped",
+                half,
+                last["run"],
+                last["flashed"],
             )
             continue
         why = (
@@ -362,7 +368,7 @@ def plan(mode: str, board: str, files: dict[str, str], folder: str) -> list[str]
             if not last
             else "new file"
         )
-        print(f"  {half}: {why}: to flash")
+        logger.info("  %s: %s: to flash", half, why)
         halves.append(half)
     return halves
 
@@ -373,9 +379,13 @@ def main() -> None:
     run = pick_run(run_id)
     folder = download(run["databaseId"], files)
     when = datetime.fromisoformat(run["createdAt"].replace("Z", "+00:00")).astimezone(PARIS)
-    print(
-        f"{keyboard}, run {run['databaseId']} (main {run['headSha'][:7]}, "
-        f"{when:%Y-%m-%d %H:%M} Paris): {run['displayTitle']}"
+    logger.info(
+        "%s, run %s (main %s, %s Paris): %s",
+        keyboard,
+        run["databaseId"],
+        run["headSha"][:7],
+        f"{when:%Y-%m-%d %H:%M}",
+        run["displayTitle"],
     )
     halcyon = " --halcyon" if board == "halcyon" else ""
 
@@ -391,26 +401,28 @@ def main() -> None:
         record = load_record()
         record.pop(board, None)
         write_record(record)
-        print(
+        logger.info(
             "Done: that half is reset. Reset the other half too, then "
-            f"`pixi run flash --all{halcyon}` and pair each computer again "
-            "(the work PC on profile 1)."
+            "`pixi run flash --all%s` and pair each computer again "
+            "(the work PC on profile 1).",
+            halcyon,
         )
         return
 
     halves = plan(mode, board, files, folder)
     if not halves:
-        print("Nothing to flash: both halves already have this build's files.")
+        logger.info("Nothing to flash: both halves already have this build's files.")
         return
     for half in halves:
         device, mount = wait_for_drive(board, f"{half.upper()} half")
         uf2 = os.path.join(folder, files[half])
         copy(uf2, device, mount)
         record_flash(board, half, run["databaseId"], sha256(uf2))
-        print(f"  {half} half rebooted.")
+        logger.info("  %s half rebooted.", half)
         halcyon_reminder(board)
-    print(f"Done. Next: check the changed keys with {KEY_CHECK}.")
+    logger.info("Done. Next: check the changed keys with %s.", KEY_CHECK)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(format="%(message)s", level=logging.INFO)
     main()

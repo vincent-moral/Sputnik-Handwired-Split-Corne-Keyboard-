@@ -10,6 +10,7 @@ binding must type the same on the work PC's xkb `fr(latin9)`.
 Run with `pixi run audit`; exits 1 and lists every mismatch.
 """
 
+import logging
 import os
 import re
 import sys
@@ -17,6 +18,8 @@ import unicodedata
 from typing import Any
 
 import yaml
+
+logger = logging.getLogger(__name__)
 
 XKB = os.path.join(os.environ.get("CONDA_PREFIX", "/usr"), "share/X11/xkb/symbols")
 KEYMAP = "config/corne_hw.keymap"
@@ -118,7 +121,8 @@ def dead_then(dead_keycode: str, vowel_keycode: str) -> str:
     """A dead key, then a vowel: the composed letter."""
     dead, vowel = types(dead_keycode), types(vowel_keycode)
     if dead not in COMBINING or vowel is None:
-        sys.exit(f"{dead_keycode} then {vowel_keycode}: not a dead key and a letter")
+        logger.error("%s then %s: not a dead key and a letter", dead_keycode, vowel_keycode)
+        sys.exit(1)
     return unicodedata.normalize("NFC", vowel + COMBINING[dead])
 
 
@@ -181,14 +185,18 @@ def main() -> None:
         ):
             problems.append(f"{name}: no thumb marked as opening the layer")
     for p in problems:
-        print(p)
-    print(
-        f"{checked} legends checked against xkb fr(basic), {len(MORPHS)} profile-morph "
-        f"key(s) against fr(latin9), {len(drawn)} layers: "
-        f"{len(problems)} problem(s)"
+        logger.error(p)
+    logger.info(
+        "%d legends checked against xkb fr(basic), %d profile-morph key(s) against "
+        "fr(latin9), %d layers: %d problem(s)",
+        checked,
+        len(MORPHS),
+        len(drawn),
+        len(problems),
     )
     sys.exit(1 if problems else 0)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(format="%(message)s", level=logging.INFO)
     main()

@@ -20,6 +20,7 @@ hook's check). Exits 1 on any finding.
 
 import glob
 import json
+import logging
 import os
 import re
 import shlex
@@ -29,6 +30,8 @@ import sys
 from itertools import pairwise
 
 from zmk_build import IMAGE, WORKSPACE, targets
+
+logger = logging.getLogger(__name__)
 
 # A compile_commands.json entry: directory, file, command.
 Entry = dict[str, str]
@@ -124,7 +127,8 @@ def central_entries(files: list[str]) -> dict[str, list[Entry]]:
     if not by_target:
         problems.append("no central half in build.yaml")
     if problems:
-        sys.exit("\n".join(problems) + "\nRun `pixi run build` first.")
+        logger.error("%s\nRun `pixi run build` first.", "\n".join(problems))
+        sys.exit(1)
     return by_target
 
 
@@ -174,7 +178,8 @@ def for_clang(command: str) -> str:
         b for a, b in pairwise(out) if a == "-isystem"
     ]
     if bad := [d for d in dirs if not os.path.isdir(d)]:
-        sys.exit("Include directories not found: " + ", ".join(bad))
+        logger.error("Include directories not found: %s", ", ".join(bad))
+        sys.exit(1)
     return shlex.join(
         [
             "clang",
@@ -191,11 +196,14 @@ def for_clang(command: str) -> str:
 def main() -> None:
     files = sources()
     if not files:
-        sys.exit("No C files in src/.")
+        logger.error("No C files in src/.")
+        sys.exit(1)
     if not os.path.exists(STYLE):
-        sys.exit(f"{STYLE} missing: run `pixi run build` first.")
+        logger.error("%s missing: run `pixi run build` first.", STYLE)
+        sys.exit(1)
     if unknown := [a for a in sys.argv[1:] if a not in ("--fix", "--format-only")]:
-        sys.exit(f"Unknown argument(s): {' '.join(unknown)}. Only --fix, --format-only.")
+        logger.error("Unknown argument(s): %s. Only --fix, --format-only.", " ".join(unknown))
+        sys.exit(1)
     fix = "--fix" in sys.argv[1:]
     # The git hook's quick check: clang-format needs no build's flags.
     format_only = "--format-only" in sys.argv[1:]
@@ -205,7 +213,7 @@ def main() -> None:
         ["clang-format", f"--style=file:{STYLE}", *mode, *files],
         check=False,  # reported below; clang-tidy still runs
     ).returncode
-    print(f"clang-format: {'FAILED (pixi run lint-c --fix)' if failed else 'OK'}")
+    logger.info("clang-format: %s", "FAILED (pixi run lint-c --fix)" if failed else "OK")
     if format_only:
         sys.exit(1 if failed else 0)
 
@@ -245,14 +253,17 @@ def main() -> None:
                 text=True,
             )
             if run.returncode:
-                print(run.stdout + run.stderr)
+                logger.error("%s%s", run.stdout, run.stderr)
             failed |= run.returncode
-            print(
-                f"clang-tidy {target} {os.path.relpath(path)}: "
-                f"{'FAILED' if run.returncode else 'OK'}"
+            logger.info(
+                "clang-tidy %s %s: %s",
+                target,
+                os.path.relpath(path),
+                "FAILED" if run.returncode else "OK",
             )
     sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(format="%(message)s", level=logging.INFO)
     main()

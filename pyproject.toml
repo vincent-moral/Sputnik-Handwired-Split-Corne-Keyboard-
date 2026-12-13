@@ -47,6 +47,9 @@ select = [
     "RUF",      # ruff's own
     "PL",       # pylint
     "S",        # bandit: subprocess and file handling
+    "T20",      # no print: the tools log through logging (user, 2026-12-13)
+    "LOG",      # logging misuse
+    "G",        # logging calls format lazily, not with f-strings
 ]
 ignore = [
     "S603",     # subprocess without shell: that is the safe form, always used here
