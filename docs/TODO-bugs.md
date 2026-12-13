@@ -118,6 +118,12 @@ Spec), so the fix is a small custom ZMK behavior in this repo.
    Alt+AltGr+Shift+P), and ` in kitty and LazyVim triggers no Shift+P
    shortcut. If the key does nothing at all, the behavior isn't in the
    firmware (a build passes without it). Then `close-entry`.
+   - **Done (2026-12-13):** left half flashed with run `48967341711`.
+     At home, profile 0 (key check report): `` ` `` types at once,
+     `` ` `` then `a` stays `` `a ``, and the Raise symbols next to it
+     are unchanged.
+   - Left: every work check (profile 1, `` `` `` and `` `a ``, USB cable,
+     niri, kitty and LazyVim): not checked yet.
 
 ### Prerequisites
 - **Done (2026-12-09):** the work PC's layout (see Spec).
