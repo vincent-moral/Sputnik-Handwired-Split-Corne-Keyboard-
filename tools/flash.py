@@ -25,7 +25,8 @@ machine (.zmk/flashed.json): a flash from elsewhere isn't in it, and
 It fails loudly (FLASH FAILED, exit 1) rather than guess: no drive
 within a minute or several, the other keyboard's drive, an unknown
 board, a build not from main or not green, a file missing from the
-artifact, a copy cut short, or a half that doesn't reboot.
+artifact, a copy that fails while the drive is still there, or a half
+that doesn't reboot.
 """
 
 import hashlib
@@ -289,25 +290,31 @@ def wait_for_drive(board: str, which: str) -> tuple[str, str]:
 
 def copy(uf2: str, device: str, mount: str) -> None:
     """Copy, then wait for the half to reboot (its drive goes away). An
-    error while the drive is still there is a real failure."""
+    error while the drive is still there is a real failure.
+
+    The bootloader reboots as soon as it has the firmware's last block,
+    without waiting for the kernel's FAT updates (the file's directory
+    entry, the FAT table), so the copy usually ends in an I/O error from
+    fsync or close once the drive is gone. Seen on the Sputnik's left
+    half (2026-12-13): only FAT sectors were lost, and the half came
+    back as ZMK a second later. An error with the drive gone is
+    therefore a reboot; the key check confirms the new firmware.
+    """
     print(f"  {os.path.basename(uf2)} -> {mount}", flush=True)
     target = os.path.join(mount, os.path.basename(uf2))
-    synced = False
     try:
         with open(uf2, "rb") as src, open(target, "wb") as dst:
             dst.write(src.read())
             dst.flush()
             os.fsync(dst.fileno())
-            synced = True
     except OSError as e:
-        if not synced:
+        time.sleep(1)  # let udev remove the device node
+        if os.path.exists(device):
             die(
-                f"copy to {mount} failed before all of it reached the half ({e}). Double-tap "
+                f"copy to {mount} failed while the drive is still there ({e}). Double-tap "
                 "reset and flash again: the bootloader survives a half-written firmware."
             )
-        if os.path.exists(device):
-            die(f"closing {target} failed while the drive is still there: {e}")
-        # All of it was written; the half rebooted before the file was closed.
+        # The half rebooted before the kernel finished its FAT updates.
     deadline = time.monotonic() + REBOOT_TIMEOUT_S
     while os.path.exists(device):
         if time.monotonic() > deadline:
