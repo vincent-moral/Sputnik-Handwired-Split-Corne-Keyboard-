@@ -222,7 +222,7 @@ add("Base", 38, "Space"); add("Base", 39, "Enter"); add("Base", 41, "AltRight");
 [[6,"NumLock"],[7,"Numpad7"],[8,"Numpad8"],[9,"Numpad9"],[19,"Numpad4"],[20,"Numpad5"],[21,"Numpad6"],
  [31,"Numpad1"],[32,"Numpad2"],[33,"Numpad3"],[40,"Numpad0"]].forEach(([p, c]) => add("Low", p, c));
 [[1,"Digit9",1],[2,"IntlBackslash"],[3,"IntlBackslash",0,1],[4,"BracketRight"],[5,"Quote",0,1],[6,"Digit0",1],[7,"Digit1"],
- [8,"Backslash"],[9,"Digit4"],[10,"Digit7",1],[12,"ControlLeft"],[13,"Digit4",1],[14,"Digit5"],[15,"Minus"],[16,"Equal",1],
+ [8,"Backslash"],[9,"Digit4"],[10,"Digit7",1],[10,"KeyP",1,1],[12,"ControlLeft"],[13,"Digit4",1],[14,"Digit5"],[15,"Minus"],[16,"Equal",1],
  [17,"Equal"],[18,"Digit8",1],[19,"Equal",0,1],[20,"Digit6"],[21,"Period",0,1],[22,"Digit3"],[25,"Digit2",1],[26,"Digit5",1],
  [27,"Minus",1],[28,"Digit8"],[29,"Digit3",1],[30,"Digit6",1],[31,"Slash"],[32,"Comma"],[33,"Period"],[34,"KeyM",0,1]]
   .forEach(([p, c, ag, sh]) => add("Raise", p, c, !!ag, !!sh));
@@ -311,39 +311,31 @@ function drillKey(d, ch) {
   if (D.acc.seen.size === D.acc.chars.length && !res.allacc) { res.allacc = "pass"; store.set(RES, res); }
 }
 
-// ---- checklist (FEAT-6: 200 ms term on the home-row Shifts; FEAT-9: nav edit keys removed) ----
-// A quick capital: f (Shift) down, the letter down, f up first. Balanced makes
-// that a tap unless f was held past the term, now 200 ms instead of 280.
+// ---- checklist (BUG-8: ` sends AltGr+7 on profile 0, AltGr+Shift+P on profile 1) ----
+// A dead ` arrives as key "Dead" (e.dead): the fix is that it never does.
 const CHECKS = [
-  { g: "FEAT-6", id: "capi", title: "A quick capital with f: I", layer: "Base", keys: [16, 8],
-    steps: ["f down", "i down", "both up, fast", "=I"], how: "At your normal speed, as in a sentence start. Before the change this often gave fi.",
-    ok: e => e.key === "I" },
-  { g: "FEAT-6", id: "cape", title: "A quick capital with j: E", layer: "Base", keys: [19, 3],
-    steps: ["j down", "e down", "both up, fast", "=E"], how: "The same on the other hand (Shift on j).",
-    ok: e => e.key === "E" },
-  { g: "FEAT-6", id: "capsentence", title: "Capitals in real typing", layer: "Base", keys: [16, 19],
-    steps: ["Sentences tab", "type them fast", "=every capital right"], how: "Your call: count the capitals that came out as two letters. A few days of daily use are the real test." },
-  { g: "FEAT-6", id: "rolls", title: "Fast rolls stay lowercase", layer: "Base", keys: [16, 8, 19, 3],
-    steps: ["type fast", "afin fin profiter je jeu fil", "=no capital"], how: "Your call: the trade-off of the shorter term. A stray capital here means 200 ms is too short." },
-  { g: "FEAT-6", id: "repeat", title: "Tap then hold j still repeats", layer: "Base", keys: [19],
-    steps: ["tap j", "hold j at once", "=jjjjj"], how: "Your call: the quick-tap window (175 ms) is unchanged, but check it in vim or here." },
-  { g: "FEAT-6", id: "shiftnav", title: "Shift + nav + arrow still selects", layer: "Nav", keys: [16, 36, 21],
-    steps: ["hold f", "hold nav", "→", "=Shift + →"], how: "The nav-layer exception: Shift from f, then an arrow.",
-    ok: e => e.code === "ArrowRight" && e.mods.Shift },
-  { g: "FEAT-6", id: "ctrl", title: "Ctrl on k is unchanged", layer: "Base", keys: [20, 27],
-    steps: ["hold k", "c", "=Ctrl + C"], how: "Ctrl, Alt and Super keep 280 ms: hold k a moment, then c.",
-    ok: e => e.code === "KeyC" && e.mods.Control },
-  { g: "FEAT-9", id: "navrow", title: "Nav + bottom row types the base keys", layer: "Nav", keys: [36, 30, 31, 32, 33, 34],
-    steps: ["hold nav", "n , ; : !", "=n,;:!"], how: "Undo, Cut, Copy, Paste and Redo are gone: the base keys come through. Passes on the !.",
-    ok: e => e.key === "!" && !e.anyMod },
-  { g: "FEAT-9", id: "navhome", title: "Nav + m and ' type the base keys", layer: "Nav", keys: [36, 22, 23],
-    steps: ["hold nav", "m '", "=m'"], how: "kitty's Copy and Paste are gone (use the Mods layer: AltGr k, AltGr j, then c). Passes on the '.",
-    ok: e => e.key === "'" && !e.anyMod },
-  { g: "FEAT-9", id: "navarrows", title: "Nav arrows unchanged", layer: "Nav", keys: [36, 8, 19, 20, 21],
-    steps: ["hold nav", "i j k l", "=↑ ← ↓ →"], how: "The rest of nav didn't move. Passes on →.",
-    ok: e => e.code === "ArrowRight" && !e.mods.Shift },
+  { g: "BUG-8", id: "home1", title: "Home (profile 0): ` types at once", layer: "Raise", keys: [41, 10],
+    steps: ["Raise", "`", "=` (not dead)"], how: "On the home PC, Bluetooth profile 0. Passes on a plain ` (AltGr+7).",
+    ok: e => e.key === "`" && !e.dead && e.code === "Digit7" },
+  { g: "BUG-8", id: "home2", title: "Home: ` then a stays `a", layer: "Raise", keys: [10, 1],
+    steps: ["Sentences tab box", "` a", "=`a, not à"], how: "Your call: type it in the Sentences tab's box. A dead key would make à." },
+  { g: "BUG-8", id: "homesym", title: "Home: the Raise symbols around it", layer: "Raise", keys: [9, 8, 7],
+    steps: ["Raise", "' * &", "=' * &"], how: "Regression: the keys next to ` are unchanged. Passes on the &.",
+    ok: e => e.key === "&" && !e.anyMod },
+  { g: "BUG-8", id: "work1", title: "Work (profile 1): ` types at once", layer: "Raise", keys: [41, 10],
+    steps: ["BT 1", "Raise", "`", "=` (not dead)"], how: "On the work PC, Bluetooth profile 1. Passes on a plain ` sent as AltGr+Shift+P.",
+    ok: e => e.key === "`" && !e.dead && e.code === "KeyP" },
+  { g: "BUG-8", id: "work2", title: "Work: `` and `a", layer: "Raise", keys: [10, 1],
+    steps: ["Sentences tab box", "`` `a", "=`` `a"], how: "Your call: two backticks, then ` before a, with no à." },
+  { g: "BUG-8", id: "workusb", title: "Work, on a USB cable: ` still plain", layer: "Raise", keys: [10],
+    steps: ["left half on USB", "Raise", "`", "=` (not dead)"], how: "Profile 1 still selected, typing over the cable. Passes on AltGr+Shift+P.",
+    ok: e => e.key === "`" && !e.dead && e.code === "KeyP" },
+  { g: "BUG-8", id: "niri", title: "Work: niri Alt+` and Alt+Shift+`", layer: "Raise", keys: [14, 10],
+    steps: ["two windows of one app", "Alt + `", "=switches window"], how: "Your call: hold Alt (home-row s), then Raise `; then with Shift too. The key now sends Alt+AltGr+Shift+P: it may not match niri's binding. Report either way." },
+  { g: "BUG-8", id: "apps", title: "Work: ` in kitty and LazyVim", layer: "Raise", keys: [10],
+    steps: ["kitty, then LazyVim insert mode", "`", "=only `"], how: "Your call: no Shift+P (or AltGr+Shift+P) shortcut fires, just a `." },
 ];
-const RES = "res-1121";
+const RES = "res-1213";
 const res = store.get(RES, {});
 let cur = Math.max(0, CHECKS.findIndex(c => !res[c.id]));
 const auto = c => !!(c.ok || c.up || c.auto);
@@ -445,7 +437,7 @@ function renderOverview() {
 $("ov").addEventListener("click", ev => { const li = ev.target.closest("[data-i]"); if (!li) return;
   cur = +li.dataset.i; delete res[CHECKS[cur].id]; store.set(RES, res); setMode("checks"); });
 function renderReport() {
-  const lines = ["Sputnik firmware 2026-11-21 (FEAT-6 200 ms Shift term, FEAT-9 nav edit keys removed), key check results:"];
+  const lines = ["Sputnik left half, run 48967341711, flashed 2026-12-13 (BUG-8: ` by Bluetooth profile), key check results:"];
   for (const c of CHECKS) lines.push(`${c.g} ${c.title}: ${res[c.id] === "pass" ? "works" : res[c.id] === "fail" ? "DOESN'T WORK" : "not checked"}`);
   for (const [k, n] of [["acc", "Accents drill"], ["sym", "Symbols drill"]]) {
     const d = D[k]; lines.push(`${n}: ${d.seen.size - d.skipped}/${d.chars.length} typed, ${d.skipped} skipped, ${d.misses} misses.`);
@@ -500,7 +492,7 @@ window.addEventListener("keydown", ev => {
   const sym = key.length === 1 && !mods.Control && !mods.Alt && !mods.Meta;
   const name = sym ? [] : ORDER.filter(k => mods[k] && k !== "AltGraph").map(k => MODS[k]);
   const label = key.length === 1 && !sym ? key.toUpperCase() : key;
-  const e = { code: ev.code, key, mods, anyMod: !sym && name.length > 0, idle };
+  const e = { code: ev.code, key, mods, anyMod: !sym && name.length > 0, idle, dead: !!dead };
   $("lastkey").textContent = `last key: ${[...name, label].join(" + ")}${dead ? " (dead key)" : ""}`;
   addRow([esc([...name, label].join(" + ")) + (dead ? " (dead)" : ""), esc(ev.key), ev.code], "", t);
   lightFor(ev, mods);
