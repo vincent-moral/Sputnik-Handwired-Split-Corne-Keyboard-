@@ -1,4 +1,4 @@
-# Handoff (2026-12-15)
+# Handoff (2026-12-19)
 
 Temporary note for resuming in a new session. Delete it once the items
 below are closed. The authoritative state is the TODO files,
@@ -20,8 +20,11 @@ the tooling (lint, hooks, one-command flash) that keeps changes safe.
   plain `` ` ``. On 2026-12-15 at work, `BT_SEL 3` and `BT_SEL 2` both
   paired cleanly on `E1:09:C5:59:B2:16`, while `BT_SEL 1` still failed
   with `unexpected SMP command 0x0b` (`SMP_CMD_SECURITY_REQ`).
-  Troubleshooting profile 1 moves to home; once profile 1 is cleared
-  and paired at work, run the five work checks and `close-entry`.
+  Likely cause found at home on 2026-12-19 by reading the source, not
+  yet proven on the keyboard: the work PC's key, saved through profile 2
+  or 3, blocked profile 1 (see "What failed"). The user cleared profiles
+  1-3 that day. Once profile 1 is paired at work, run the five work
+  checks and `close-entry`.
 - **FEAT-20** ([entry](TODO-features.md#feat-20-firmware-for-the-halcyon-corne-from-the-same-keymap)):
   step 9 done (2026-12-13: a day of use on the fork, wake from sleep
   feels better). Step 10 waits on the Halcyon (not bought).
@@ -51,33 +54,43 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
   `Device ... not available`:** BlueZ drops temporary unpaired devices
   as soon as discovery stops. Run `bluetoothctl scan on` in the
   background while running `bluetoothctl --agent NoInputNoOutput pair <MAC>`.
-- **Profile 2 and 3 pair on `E1:09:C5:59:B2:16`, profile 1 logs
-  `unexpected SMP command 0x0b`:** all ZMK profiles share the same
-  static MAC `E1:09:C5:59:B2:16`. `0x0b` is BLE `SMP_CMD_SECURITY_REQ`,
-  sent when ZMK's active profile still has a stored bond (or BlueZ
-  already has a bond for `E1:09:C5:59:B2:16` from another profile).
-- **Work PC BlueZ state (2026-12-15):** `E1:09:C5:59:B2:16` is currently
-  paired/bonded/trusted on the work PC (from `BT_SEL 2`/`3` testing).
-  Before pairing profile 1 at work, run `bluetoothctl remove
-  E1:09:C5:59:B2:16` on the work PC and clear profiles 2 and 3 on the
-  Sputnik.
+- **Profile 1 refused to pair (`AuthenticationFailed`, `unexpected SMP
+  command 0x0b`) while 2 and 3 paired:** likely not a stuck bond on
+  profile 1. Read in the pinned source (2026-12-19):
+  - The keyboard keeps one key per PC address, shared by all profiles; a
+    profile only stores which PC it points to. `bluetoothctl remove`
+    deletes the PC's side only.
+  - Zephyr refuses a new pairing while it holds a key for that PC
+    (`update_keys_check`, `smp.c`).
+  - `BT_CLR` does nothing on an empty profile (`clear_profile_bond`,
+    ZMK's `ble.c`): clear the profile that holds the PC.
+  - `0x0b` (the keyboard's security request) is probably a side effect
+    of the old key.
+- **Clearing a profile that still points to the work PC deletes the
+  shared key**, so also profile 1's: never clear 2 or 3 after pairing 1.
+- **`settings_reset` on the left half only** would probably break the
+  link between the halves (the right keeps its old key for the left).
+  Last resort, and then on both halves.
 - **`gh` CLI is not authenticated on the work PC** (`gh run view` exits
   with code 4).
 
 ## Plan
 
-1. **Troubleshoot profile 1 BLE pairing from home:**
-   - Test clearing profile 1 cleanly: `Raise` (~200 ms) -> `Low`
-     (~200 ms) -> `S` (`BT_SEL 1`) -> wait 1 s -> `ESC` (`BT_CLR`) ->
-     release, and verify whether profile 1 pairs without `0x0b` (or
-     inspect ZMK's `ble.c` / settings behavior).
-   - If profile 1's NVS bond slot is stuck, flash `settings_reset` on
-     the left half, then re-flash the left half firmware (run
-     `48967341711`) and re-pair profile 0 at home.
-2. **Back at work, pair profile 1 and finish BUG-8 step 4:**
-   - Run `bluetoothctl remove E1:09:C5:59:B2:16` on the work PC (and
-     ensure profiles 2 and 3 are cleared on the keyboard), then pair
-     profile 1 (`BT_SEL 1`).
+1. **Done (2026-12-19):** profiles 1-3 cleared at home by the user. The
+   home PC is still paired and connected. The keyboard can't report
+   whether the profiles are empty: step 2 is the test.
+2. **At work, pair profile 1 and finish BUG-8 step 4** (no USB cable
+   for the pairing):
+   - `bluetoothctl remove E1:09:C5:59:B2:16`.
+   - Hold Raise, then Low, tap `S` (`BT_SEL 1`), no `Esc`.
+   - `bluetoothctl scan on`, left running; in another terminal,
+     `bluetoothctl --agent NoInputNoOutput pair E1:09:C5:59:B2:16`, then
+     `bluetoothctl trust E1:09:C5:59:B2:16`.
+   - If it fails, a clear may have missed: remove it on the PC again,
+     `S`, `D`, `F` each followed by `Esc` (never after `Q`, the home
+     PC's profile 0), back to `S`, pair again. If it still fails, the
+     explanation is wrong or incomplete: save
+     `journalctl -k | grep -i smp` before trying anything else.
    - Open `https://claude.ai/artifact/Lykm8JfAtP6KVqetzvraFx` (results
      carry over, `res-1213`), select profile 1 and run the five work
      checks, then paste the report. Record only what it says in
@@ -90,7 +103,7 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 
 ## Waiting on the user
 
-- Troubleshooting profile 1 BLE bond from home (`BT_CLR` / `settings_reset` if needed).
+- Pairing profile 1 at work (Plan step 2).
 - BUG-8: the five work checks (key-check page, profile 1) once paired at work.
 - The Halcyon Corne itself (not bought, 2026-11-18).
 - FEAT-21: "later".
@@ -99,12 +112,12 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 
 - The Sputnik's left half runs BUG-8's firmware (run `48967341711`),
   checked at home (profile 0) and over USB on profile 1 at work; BLE
-  pairing on profile 1 is blocked by a stale/stuck bond (`SMP 0x0b`).
+  pairing on profile 1 is to be retried at work (Plan step 2).
 - `pixi run hooks` was installed on the work PC on 2026-12-14.
 
 ## Unpushed
 
-- `docs: handoff 2026-12-15` (docs only, if committed locally).
+Nothing.
 
 ## Working agreements
 
@@ -126,7 +139,6 @@ Lasting habits are in [`ASSISTANT-NOTES.md`](ASSISTANT-NOTES.md).
 
 ## First prompt
 
-> Read `docs/HANDOFF.md`. Let's troubleshoot Sputnik's profile 1 BLE
-> pairing (`SMP 0x0b` / `BT_CLR` / `settings_reset` if needed) from
-> home so we're ready to pair profile 1 at work and finish BUG-8. Don't
+> Read `docs/HANDOFF.md`. I'm on the work PC: let's pair the Sputnik's
+> profile 1 (Plan step 2), then finish BUG-8's five work checks. Don't
 > push anything without asking me first.
