@@ -37,7 +37,8 @@ check every change against them.
      in `tools/` (`lint-py`: ruff's lint and format, mypy --strict,
      settings in `pyproject.toml`; CI's drawing workflow runs it too; the
      tools write through `logging`, never `print`: ruff's `T20`) and
-     the C in `src/` (`lint-c`, our own ZMK behaviors since `BUG-8`:
+     the C in `src/` (`lint-c`, our own ZMK behaviors since
+     [`BUG-8`](RESOLVED.md#bug-8--is-a-dead-key-on-the-work-pc):
      clang-format with ZMK's style, clang-tidy with `.clang-tidy`).
      `pixi run uv run ruff format` and `pixi run lint-c --fix` format in
      place. A finding is fixed, or silenced in the tool's settings with a
@@ -149,7 +150,8 @@ Before relying on how ZMK, the OS layout or an app handles a key,
 confirm it in the docs or source, or test it on the keyboard. Examples
 of traps here: QWERTY keycodes typed through an AZERTY layout, dead
 keys (AZERTY's `^` and `¨`, which the Accents layer sends before a vowel;
-`` ` `` is plain at home but a dead key on the work PC: `BUG-8`), keypad
+`` ` `` is plain at home but a dead key on the work PC:
+[`BUG-8`](RESOLVED.md#bug-8--is-a-dead-key-on-the-work-pc)), keypad
 digits versus number-row digits.
 
 ### R4. Comments and docs explain why, and stay true

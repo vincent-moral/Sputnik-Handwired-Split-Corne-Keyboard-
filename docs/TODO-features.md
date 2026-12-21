@@ -214,11 +214,13 @@ unless it says otherwise; `git pull` first (keymap-editor commits).
    use at home (user, 2026-12-13): types as before, and waking from
    sleep feels better than on upstream ZMK. Unverified why; the fork's
    `pm.c` change (a device that fails to suspend no longer cancels
-   sleep) is a candidate. The work PC's profile 1 is checked with
-   `BUG-8` step 4, which flashes the left half again anyway.
+   sleep) is a candidate. The work PC's profile 1 was checked with
+   [`BUG-8`](RESOLVED.md#bug-8--is-a-dead-key-on-the-work-pc) (closed
+   2026-12-21).
 10. **When the Halcyon arrives:** `settings_reset` then the firmware
     on both halves, pair as "Halcyon Vincent" (the work PC on profile
-    1: the `` ` `` key depends on it, `BUG-8`), and run the key check
+    1: the `` ` `` key depends on it,
+    [`BUG-8`](RESOLVED.md#bug-8--is-a-dead-key-on-the-work-pc)), and run the key check
     over every key (a full pass, since everything is new to this
     hardware). Then `close-entry`. Also look again at the three
     settings `corne_hw.conf` and `halcyon_corne.conf` both repeat

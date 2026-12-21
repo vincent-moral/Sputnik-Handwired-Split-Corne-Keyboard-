@@ -382,3 +382,47 @@ Things that weren't obvious, if switching by number comes back:
   keymap of 2026-12-01).
 - Home's COSMIC shortcuts stop mattering once it moves to niri + DMS
   (user, 2026-12-01).
+
+## BUG-8: `` ` `` is a dead key on the work PC
+
+**Closed:** 2026-12-21
+
+Verified on the Sputnik's left half (run `48967341711`, flashed
+2026-12-13):
+
+- Home, profile 0 (2026-12-13): `` ` `` types at once, `` ` `` then
+  `a` stays `` `a ``, and the Raise symbols next to it are unchanged.
+- Work, profile 1 (2026-12-21, after clearing profiles 1–3 and
+  re-pairing): `` ` `` types at once, `` `` `` and `` `a `` work with
+  no `à`, `` ` `` stays plain with the left half on a USB cable, and
+  `` ` `` in kitty and LazyVim triggers no `Shift+P` shortcut.
+- Dropped by the user (2026-12-21): niri's `Alt+grave` and
+  `Alt+Shift+grave` don't switch windows (and holding Raise with `P`,
+  or `Alt+Shift+grave`, breaks the same-hand rule), and the user
+  doesn't use those shortcuts.
+
+The fix is a small custom behavior in this repo
+(`zmk,behavior-profile-morph`, `src/behaviors/behavior_profile_morph.c`):
+`&grave` sends `RA(LS(P))` while Bluetooth profile 1 is selected and
+`RA(N7)` on every other profile. Things that weren't obvious:
+
+- **Different AZERTY variants:** home runs `fr` (basic), where AltGr+7
+  is `grave`; work runs `fr` (`latin9`), where AltGr+7 is `dead_grave`
+  and plain `` ` `` is at AltGr+Shift+P (`Þ` on `basic`). Every other
+  key in the keymap matches between the two variants (checked
+  2026-12-09 against `/usr/share/X11/xkb/symbols/fr`).
+- **Check the selected profile, not the transport:** with ZMK's default
+  output preference (USB first), plugging in a USB cable to charge at
+  work switches output to USB while profile 1 stays selected. Checking
+  `zmk_ble_active_profile_index()` keeps `` ` `` plain over USB too.
+- **ZMK shares one Bluetooth key per peer address across all profiles**
+  (Zephyr's `update_keys_check` in `smp.c` and ZMK's
+  `clear_profile_bond` in `ble.c`): removing the bond on the PC alone
+  left the keyboard holding the work PC's key via profile 2 or 3,
+  which blocked pairing on profile 1 (`unexpected SMP command 0x0b`,
+  `AuthenticationFailed`). Clearing profiles 1–3 on the keyboard and
+  re-pairing profile 1 worked on the first try. Clearing a profile
+  that points to a PC later deletes that shared key.
+- **Untested (R3):** the phone and the Steam Deck are assumed to run
+  `fr` (basic); check them the first time `` ` `` is needed there.
+  `keymap-editor` isn't tested with `&grave`.

@@ -75,3 +75,13 @@ adds what the guide doesn't say (R1: link, don't copy).
 - **A claude.ai session linked to the computer has no shell**
   (2026-11-18): give each write-back a new staged file name, then check
   the size on disk.
+- **Reaching `bt_layer`:** hold **Raise** first (>150 ms), then
+  **Low** (>150 ms), then wait >150 ms before tapping `BT_SEL` /
+  `BT_CLR`. Holding Low first blocks it because `low_layer` maps Raise
+  to `KP_N0`.
+- **Pairing over Bluetooth with BlueZ:** keep `bluetoothctl scan on`
+  running while calling `bluetoothctl --agent NoInputNoOutput pair
+  <MAC>` (using `--timeout 6 scan on` first drops temporary unpaired
+  devices as soon as discovery stops).
+- **`gh` CLI is not authenticated on the work PC** (`gh run view` exits
+  with code 4).
